@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Search Cars{% endblock %}
+{% block content %}
+<h1>Find a car</h1>
+
+<form class="search-form card" method="get" action="{{ url_for('cars.search') }}">
+  <div class="field">
+    <label for="pickup">Pick-up date</label>
+    <input type="date" id="pickup" name="pickup" value="{{ form.pickup }}" required>
+  </div>
+  <div class="field">
+    <label for="return">Return date</label>
+    <input type="date" id="return" name="return" value="{{ form['return'] }}" required>
+  </div>
+  <div class="field">
+    <label for="type">Car type</label>
+    <select id="type" name="type">
+      <option value="">Any type</option>
+      {% for t in types %}
+        <option value="{{ t }}" {% if form.type == t %}selected{% endif %}>{{ t }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="max_price">Max price/day ($)</label>
+    <input type="number" id="max_price" name="max_price" min="1" step="1" value="{{ form.max_price }}" placeholder="No limit">
+  </div>
+  <button class="btn btn-primary" type="submit">Search</button>
+</form>
+
+{% if errors %}
+  <div class="errors" role="alert">
+    {% for e in errors %}<p>{{ e }}</p>{% endfor %}
+  </div>
+{% elif searched %}
+  <p class="result-count" aria-live="polite">
+    {% if results %}
+      {{ results|length }} car{{ '' if results|length == 1 else 's' }} available
+      for {{ dates.start|md }} – {{ dates.end|md }} ({{ dates.days }} day{{ '' if dates.days == 1 else 's' }})
+    {% endif %}
+  </p>
+  {% if results %}
+    <ul class="results">
+      {% for car in results %}
+        <li class="car-card card">
+          <div class="car-img" aria-hidden="true">{{ car.car_type }}</div>
+          <div class="car-info">
+            <h2>{{ car.make }} {{ car.model }}</h2>
+            <p class="muted">{{ car.car_type }} · {{ car.seats }} seats · {{ car.transmission }}</p>
+          </div>
+          <p class="price"><strong>{{ money(car.price_per_day_cents) }}</strong><span>/day</span></p>
+          <a class="btn" href="{{ url_for('cars.detail', car_id=car.id, pickup=form.pickup, **{'return': form['return']}) }}"
+             aria-label="View {{ car.make }} {{ car.model }}">View</a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty card">
+      <h2>No cars available</h2>
+      <p>No cars match those dates and filters. Try different dates, another car type, or a higher max price.</p>
+    </div>
+  {% endif %}
+{% else %}
+  <p class="muted">Choose your dates to see which cars are free.</p>
+{% endif %}
+{% endblock %}

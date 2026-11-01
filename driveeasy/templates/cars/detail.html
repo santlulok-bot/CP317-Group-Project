@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}{{ car.make }} {{ car.model }}{% endblock %}
+{% block content %}
+{% if pickup %}
+  <a class="back-link" href="{{ url_for('cars.search', pickup=pickup, **{'return': return_}) }}">← Back to results</a>
+{% else %}
+  <a class="back-link" href="{{ url_for('cars.search') }}">← Search cars</a>
+{% endif %}
+
+<div class="detail">
+  <div class="car-img large" aria-hidden="true">{{ car.car_type }}</div>
+  <div class="detail-info">
+    <h1>{{ car.make }} {{ car.model }}</h1>
+    <p>
+      <span class="tag">{{ car.car_type }}</span>
+      {% if car.status != 'available' %}
+        <span class="tag tag-warn">Not available</span>
+      {% elif available is not none %}
+        <span class="tag {{ '' if available else 'tag-warn' }}">{{ 'Available for your dates' if available else 'Booked for your dates' }}</span>
+      {% endif %}
+    </p>
+    <ul class="features">
+      <li>{{ car.seats }} seats · {{ car.transmission }}</li>
+      {% for f in features %}<li>{{ f }}</li>{% endfor %}
+    </ul>
+
+    <p class="price big"><strong>{{ money(car.price_per_day_cents) }}</strong><span>/day</span></p>
+
+    {% if errors %}
+      <div class="errors" role="alert">{% for e in errors %}<p>{{ e }}</p>{% endfor %}</div>
+    {% endif %}
+
+    {% if dates and available %}
+      <p class="muted">Your dates</p>
+      <p><strong>{{ dates.start|md }} – {{ dates.end|mdy }} ({{ dates.days }} day{{ '' if dates.days == 1 else 's' }})</strong>
+         · {{ money(quote.subtotal_cents) }} before tax</p>
+      <a class="btn btn-primary btn-block" href="{{ url_for('booking.new', car_id=car.id, pickup=pickup, **{'return': return_}) }}">Book This Car</a>
+    {% elif dates and not available %}
+      <p>This car is already booked for those dates.</p>
+      <a class="btn btn-block" href="{{ url_for('cars.search', pickup=pickup, **{'return': return_}) }}">See other available cars</a>
+    {% elif car.status == 'available' %}
+      <form class="date-form" method="get" action="{{ url_for('cars.detail', car_id=car.id) }}">
+        <p class="muted">Choose dates to book this car</p>
+        <div class="row">
+          <div class="field"><label for="pickup">Pick-up</label><input type="date" id="pickup" name="pickup" required></div>
+          <div class="field"><label for="return">Return</label><input type="date" id="return" name="return" required></div>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Check availability</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

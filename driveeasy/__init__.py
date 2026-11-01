@@ -1,0 +1,84 @@
+"""DriveEasy - online car rental system (CP317A, Group 24).
+
+Application factory. Each team member's feature lives in its own blueprint:
+
+    auth.py     - log in / log out            (Zeeshan, ACC-1; placeholder for now)
+    cars.py     - search cars, car details    (Aryan, UI-1)
+    booking.py  - reserve a car, confirmation (Aryan, UI-2)
+    bookings.py - view / cancel reservations  (Santiago, UI-3; add when ready)
+"""
+import os
+import secrets
+
+from flask import Flask, current_app, render_template, session
+
+
+def create_app(test_config=None):
+    app = Flask(__name__, instance_relative_config=True)
+    app.config.from_mapping(
+        SECRET_KEY=os.environ.get("SECRET_KEY", "dev-only-change-me"),
+        DATABASE=os.path.join(app.instance_path, "driveeasy.sqlite"),
+        TAX_RATE=0.13,          # Ontario HST
+        MAX_RENTAL_DAYS=30,
+        FIXED_TODAY=None,       # tests set this so date checks are predictable
+    )
+    if test_config:
+        app.config.update(test_config)
+
+    os.makedirs(app.instance_path, exist_ok=True)
+
+    from . import db
+    db.init_app(app)
+
+    from . import auth, booking, cars
+    app.register_blueprint(auth.bp)
+    app.register_blueprint(cars.bp)
+    app.register_blueprint(booking.bp)
+
+    # Santiago's view/cancel blueprint plugs in here, e.g.:
+    # from . import bookings; app.register_blueprint(bookings.bp)
+
+    register_template_helpers(app)
+    register_error_pages(app)
+
+    @app.route("/")
+    def index():
+        from flask import redirect, url_for
+        return redirect(url_for("cars.search"))
+
+    return app
+
+
+def register_template_helpers(app):
+    # Date formats that work on Windows, Mac and Linux (strftime's %-d doesn't on Windows).
+    from datetime import date
+
+    def as_date(d):
+        return date.fromisoformat(d) if isinstance(d, str) else d
+
+    app.add_template_filter(lambda d: f"{as_date(d):%b} {as_date(d).day}", "md")
+    app.add_template_filter(lambda d: f"{as_date(d):%a, %b} {as_date(d).day}, {as_date(d).year}", "mdy_long")
+    app.add_template_filter(lambda d: f"{as_date(d):%b} {as_date(d).day}, {as_date(d).year}", "mdy")
+
+    @app.context_processor
+    def helpers():
+        def has_endpoint(name):
+            """Nav links only show for pages that exist yet, so the layout
+            never breaks while teammates are still building their features."""
+            return name in current_app.view_functions
+
+        def csrf_token():
+            if "csrf_token" not in session:
+                session["csrf_token"] = secrets.token_urlsafe(32)
+            return session["csrf_token"]
+
+        def money(cents):
+            return f"${cents / 100:,.2f}"
+
+        return {"has_endpoint": has_endpoint, "csrf_token": csrf_token, "money": money}
+
+
+def register_error_pages(app):
+    @app.errorhandler(404)
+    def not_found(_e):
+        return render_template("errors/404.html"), 404

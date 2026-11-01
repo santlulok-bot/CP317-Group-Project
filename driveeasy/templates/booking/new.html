@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Book {{ car.make }} {{ car.model }}{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('cars.detail', car_id=car.id, pickup=pickup, **{'return': return_}) }}">← Back to car</a>
+<h1>Review and book</h1>
+
+<form class="booking" method="post" action="{{ url_for('booking.new', car_id=car.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="pickup" value="{{ pickup }}">
+  <input type="hidden" name="return" value="{{ return_ }}">
+
+  <section class="booking-main">
+    <h2>Driver details</h2>
+    <div class="field">
+      <label for="driver_name">Full name</label>
+      <input id="driver_name" value="{{ g.user['first_name'] }} {{ g.user['last_name'] }}" readonly>
+    </div>
+    <div class="field">
+      <label for="licence">Driver's licence no.</label>
+      {% set lic = g.user['licence_number'] or '' %}
+      <input id="licence" value="{{ ('•••• ' ~ lic[-4:]) if lic else 'Add your licence number in your profile' }}" readonly>
+    </div>
+    <p class="muted small">Details come from your profile. Your full licence number is never shown on screen.</p>
+
+    <h2>Payment</h2>
+    <div class="payment-placeholder">
+      Secure payment provider box — card details are handled by the payment provider and never stored by DriveEasy.
+      <br><em>(Payment integration is planned for a later sprint.)</em>
+    </div>
+  </section>
+
+  <aside class="summary card" aria-label="Booking summary">
+    <h2>Booking summary</h2>
+    <div class="car-img small" aria-hidden="true">{{ car.car_type }}</div>
+    <p><strong>{{ car.make }} {{ car.model }}</strong> · {{ car.car_type }}</p>
+    <p class="muted">{{ dates.start|md }} – {{ dates.end|mdy }}</p>
+    <dl class="lines">
+      <div><dt>{{ quote.days }} day{{ '' if quote.days == 1 else 's' }} × {{ money(quote.rate_cents) }}</dt><dd>{{ money(quote.subtotal_cents) }}</dd></div>
+      <div><dt>HST (13%)</dt><dd>{{ money(quote.tax_cents) }}</dd></div>
+      <div class="total"><dt>Total</dt><dd>{{ money(quote.total_cents) }}</dd></div>
+    </dl>
+    <button class="btn btn-primary btn-block" type="submit">Confirm Booking</button>
+  </aside>
+</form>
+{% endblock %}

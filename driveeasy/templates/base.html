@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}DriveEasy{% endblock %} · DriveEasy</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  {% set is_staff = g.user and g.user['role'] in ('staff', 'manager') %}
+  <header class="site-header{% if is_staff %} staff{% endif %}">
+    <nav class="nav" aria-label="Main">
+      <a class="logo" href="{{ url_for('index') }}">DriveEasy{% if is_staff %} <span>Staff</span>{% endif %}</a>
+      <ul class="nav-links">
+        {% if is_staff %}
+          {% for endpoint, label in [('staff.dashboard', 'Dashboard'), ('staff.cars', 'Manage Cars'), ('staff.reports', 'Reports')] %}
+            {% if has_endpoint(endpoint) %}
+              <li><a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ label }}</a></li>
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          {% for endpoint, label in [('cars.search', 'Search'), ('bookings.my_bookings', 'My Bookings'), ('auth.profile', 'Profile')] %}
+            {% if has_endpoint(endpoint) %}
+              <li><a href="{{ url_for(endpoint) }}"
+                     {% if request.endpoint == endpoint or (endpoint == 'cars.search' and request.blueprint in ('cars', 'booking')) %}aria-current="page"{% endif %}>{{ label }}</a></li>
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        {% if g.user %}
+          <li class="nav-user">Hi, {{ g.user['first_name'] }}</li>
+          <li><a href="{{ url_for('auth.logout') }}">Log out</a></li>
+        {% else %}
+          <li><a class="btn btn-small" href="{{ url_for('auth.login') }}">Log in</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" class="container">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="flash" role="status">
+          {% for m in messages %}<p>{{ m }}</p>{% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <p>DriveEasy · CP317A Group 24 · Sprint 1</p>
+  </footer>
+</body>
+</html>
