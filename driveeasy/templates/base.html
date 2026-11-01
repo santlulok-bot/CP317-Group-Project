@@ -15,9 +15,10 @@
       <a class="logo" href="{{ url_for('index') }}">DriveEasy{% if is_staff %} <span>Staff</span>{% endif %}</a>
       <ul class="nav-links">
         {% if is_staff %}
-          {% for endpoint, label in [('staff.dashboard', 'Dashboard'), ('staff.cars', 'Manage Cars'), ('staff.reports', 'Reports')] %}
+          {% for endpoint, label in [('staff.dashboard', 'Manage Cars'), ('staff.reports', 'Reports'), ('cars.search', 'Customer Search')] %}
             {% if has_endpoint(endpoint) %}
-              <li><a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ label }}</a></li>
+              <li><a href="{{ url_for(endpoint) }}"
+                     {% if request.endpoint == endpoint or (endpoint == 'staff.dashboard' and request.blueprint == 'staff' and request.endpoint != 'staff.reports') %}aria-current="page"{% endif %}>{{ label }}</a></li>
             {% endif %}
           {% endfor %}
         {% else %}

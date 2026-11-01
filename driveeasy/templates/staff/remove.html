@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Remove {{ car.make }} {{ car.model }}{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('staff.dashboard') }}">← Back to Manage Cars</a>
+<div class="form-card card confirm-remove">
+  <h1>Remove this car?</h1>
+  <dl class="lines">
+    <div><dt>Car</dt><dd>{{ car.make }} {{ car.model }}</dd></div>
+    <div><dt>Type</dt><dd>{{ car.car_type }}</dd></div>
+    <div><dt>Plate</dt><dd>{{ car.plate }}</dd></div>
+    <div><dt>Daily rate</dt><dd>{{ money(car.price_per_day_cents) }}</dd></div>
+  </dl>
+
+  {% if upcoming %}
+    <div class="errors" role="alert">
+      <p><strong>This car has {{ upcoming }} upcoming booking{{ '' if upcoming == 1 else 's' }}</strong>, so it can't be removed yet.</p>
+      <p>To stop new bookings, <a href="{{ url_for('staff.edit_car', car_id=car.id) }}">edit the car</a> and set its status to Unavailable.</p>
+    </div>
+    <div class="form-actions"><a class="btn" href="{{ url_for('staff.dashboard') }}">Back</a></div>
+  {% else %}
+    <p class="muted">The car will disappear from the car list and from customer search. Past booking records are kept.</p>
+    <form method="post" class="form-actions">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <a class="btn" href="{{ url_for('staff.dashboard') }}">Keep Car</a>
+      <button class="btn btn-danger" type="submit">Yes, Remove Car</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

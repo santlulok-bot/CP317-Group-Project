@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Add a car' if mode == 'add' else 'Edit car' }}{% endblock %}
+
+{% macro err(name) %}
+  {% if errors.get(name) %}<p class="field-error" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}
+{% endmacro %}
+{% macro attrs(name) -%}
+  id="{{ name }}" name="{{ name }}"{% if errors.get(name) %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}
+{%- endmacro %}
+
+{% block content %}
+<a class="back-link" href="{{ url_for('staff.dashboard') }}">← Back to Manage Cars</a>
+<div class="form-card card">
+  <h1>{{ 'Add a car' if mode == 'add' else 'Edit ' ~ car.make ~ ' ' ~ car.model }}</h1>
+
+  {% if errors %}
+    <div class="errors" role="alert"><p>Please fix the {{ errors|length }} highlighted field{{ '' if errors|length == 1 else 's' }}.</p></div>
+  {% endif %}
+
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="grid-2">
+      <div class="field"><label for="make">Make</label>
+        <input {{ attrs('make') }} value="{{ values.make }}" maxlength="40" required>{{ err('make') }}</div>
+      <div class="field"><label for="model">Model</label>
+        <input {{ attrs('model') }} value="{{ values.model }}" maxlength="40" required>{{ err('model') }}</div>
+    </div>
+    <div class="grid-3">
+      <div class="field"><label for="car_type">Type</label>
+        <select {{ attrs('car_type') }} required>
+          <option value="">Select…</option>
+          {% for t in car_types %}<option value="{{ t }}" {% if values.car_type == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
+        </select>{{ err('car_type') }}</div>
+      <div class="field"><label for="price">Daily rate ($)</label>
+        <input {{ attrs('price') }} value="{{ values.price }}" inputmode="decimal" placeholder="45.00" required>{{ err('price') }}</div>
+      <div class="field"><label for="seats">Seats</label>
+        <input {{ attrs('seats') }} type="number" min="1" max="15" value="{{ values.seats }}" required>{{ err('seats') }}</div>
+    </div>
+    <div class="grid-3">
+      <div class="field"><label for="plate">Licence plate</label>
+        <input {{ attrs('plate') }} value="{{ values.plate }}" maxlength="10" placeholder="DRV-123" required>{{ err('plate') }}</div>
+      <div class="field"><label for="transmission">Transmission</label>
+        <select {{ attrs('transmission') }}>
+          {% for t in transmissions %}<option value="{{ t }}" {% if values.transmission == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
+        </select>{{ err('transmission') }}</div>
+      <div class="field"><label for="status">Status</label>
+        <select {{ attrs('status') }}>
+          {% for s in statuses %}<option value="{{ s }}" {% if values.status == s %}selected{% endif %}>{{ s|capitalize }}</option>{% endfor %}
+        </select>{{ err('status') }}</div>
+    </div>
+    <div class="field"><label for="features">Features <span class="muted">(optional, separate with commas)</span></label>
+      <input {{ attrs('features') }} value="{{ values.features }}" maxlength="200" placeholder="Air conditioning, Bluetooth">{{ err('features') }}</div>
+
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">{{ 'Save Car' if mode == 'add' else 'Save Changes' }}</button>
+      <a class="btn" href="{{ url_for('staff.dashboard') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

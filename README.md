@@ -25,7 +25,13 @@ flask --app driveeasy init-db --demo
 flask --app driveeasy run --debug
 ```
 
-Open http://127.0.0.1:5000. Demo customer: `alex@example.com` / `demo1234`.
+Open http://127.0.0.1:5000.
+
+| Test account | Email | Password |
+|---|---|---|
+| Customer | `alex@example.com` | `demo1234` |
+| Staff | `staff@example.com` | `staff1234` |
+
 `init-db` wipes the database, so run it again any time you want fresh demo data.
 
 ## Run the tests
@@ -33,6 +39,17 @@ Open http://127.0.0.1:5000. Demo customer: `alex@example.com` / `demo1234`.
 ```bash
 python -m pytest -v
 ```
+GitHub Actions also runs every test automatically on each upload (see the **Actions** tab).
+
+## Sprint 1 stories in this code
+
+| Story | Owner | Where |
+|---|---|---|
+| UI-1 Search Cars | Aryan | `cars.py` (search), `templates/cars/search.html` |
+| ADMIN-1 Manage Cars | Aryan | `staff.py`, `templates/staff/`, cars table + seed data |
+| UI-4 View Car Details | Santiago | `cars.py` (detail), `templates/cars/detail.html` (starter version in place) |
+| ACC-1 / ACC-4 Accounts and sign-in | Zeeshan | `auth.py` (placeholder to replace), users table |
+| UI-2 Book a Car | Sprint 2 | `booking.py` (built early, working and tested) |
 
 ## Project layout
 
@@ -40,14 +57,16 @@ python -m pytest -v
 driveeasy/
   __init__.py      app setup; registers every feature (blueprint)
   db.py            database connection + init-db command
-  schema.sql       tables: users, cars, reservations           (Zeeshan)
-  demo_data.sql    temporary sample cars                       (replace with Zeeshan's seed data)
-  auth.py          log in / log out - PLACEHOLDER              (Zeeshan replaces, ACC-1)
-  rental.py        shared date, availability and price rules   (Aryan)
-  cars.py          UI-1 Search Cars + car details              (Aryan)
-  booking.py       UI-2 Reserve a Car + confirmation           (Aryan)
-  templates/base.html   shared layout and navigation           (Aryan)
-  static/style.css      shared styles                          (Aryan)
+  schema.sql       tables: users (Zeeshan), cars (Aryan), reservations
+  demo_data.sql    car seed data - the starting fleet           (Aryan, ADMIN-1.1)
+  auth.py          log in / log out / role checks - PLACEHOLDER (Zeeshan replaces, ACC-1 / ACC-4)
+  security.py      CSRF check shared by every form
+  rental.py        shared date, availability and price rules
+  cars.py          UI-1 Search Cars + UI-4 car details
+  staff.py         ADMIN-1 Manage Cars (staff only)
+  booking.py       UI-2 Book a Car + confirmation (Sprint 2)
+  templates/base.html   shared layout and navigation
+  static/style.css      shared styles
 tests/             pytest tests, one file per feature
 ```
 
@@ -56,12 +75,15 @@ tests/             pytest tests, one file per feature
 1. Make a new file in `driveeasy/` with a Blueprint, e.g. `bookings.py` with `bp = Blueprint("bookings", __name__)`.
 2. Register it in `driveeasy/__init__.py` next to the others.
 3. Make your templates `{% extends 'base.html' %}` and put content in `{% block content %}`.
-4. The nav bar links appear by themselves once these endpoint names exist:
-   - `bookings.my_bookings` → **My Bookings** (Santiago, UI-3)
-   - `auth.profile` → **Profile** (Zeeshan)
-   - `auth.register` → "Create an account" link on the login page (Zeeshan, ACC-1)
-5. Booking and search rely on `g.user` and `login_required` from `auth.py`, so keep those two names when replacing the login code.
-6. Cancelling a booking = set `reservations.status` to `'cancelled'`. Search automatically treats the car as free again.
+4. Forms that change data need `<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">`, and the route calls `check_csrf()` from `security.py`.
+5. The nav bar links appear by themselves once these endpoint names exist:
+   - `bookings.my_bookings` → **My Bookings** (UI-3)
+   - `auth.profile` → **Profile**
+   - `auth.register` → "Create an account" link on the login page (ACC-1)
+   - `staff.reports` → **Reports** in the staff nav
+6. Keep these names when replacing the login code: `g.user`, `login_required`, `staff_required`.
+7. Car status is `available`, `unavailable` or `removed`. Removed cars are kept for booking history but hidden everywhere.
+8. Cancelling a booking = set `reservations.status` to `'cancelled'`. Search automatically treats the car as free again.
 
 ## Git workflow
 

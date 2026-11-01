@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Manage Cars{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Manage Cars</h1>
+  <a class="btn btn-primary" href="{{ url_for('staff.add_car') }}">+ Add Car</a>
+</div>
+
+<div class="stats">
+  <div class="tile card"><span class="muted">Cars in fleet</span><strong>{{ counts.total or 0 }}</strong></div>
+  <div class="tile card"><span class="muted">Available</span><strong>{{ counts.available or 0 }}</strong></div>
+  <div class="tile card"><span class="muted">Unavailable</span><strong>{{ counts.unavailable or 0 }}</strong></div>
+</div>
+
+<form class="filter-bar" method="get" action="{{ url_for('staff.dashboard') }}" role="search">
+  <div class="field grow">
+    <label for="q">Search by make, model or plate</label>
+    <input id="q" name="q" value="{{ q }}" placeholder="e.g. Civic or DRV-201">
+  </div>
+  <div class="field">
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="">All</option>
+      <option value="available" {% if status == 'available' %}selected{% endif %}>Available</option>
+      <option value="unavailable" {% if status == 'unavailable' %}selected{% endif %}>Unavailable</option>
+    </select>
+  </div>
+  <button class="btn" type="submit">Filter</button>
+</form>
+
+{% if cars %}
+  <div class="table-wrap card">
+    <table class="cars-table">
+      <thead>
+        <tr><th scope="col">Car</th><th scope="col">Type</th><th scope="col">Plate</th>
+            <th scope="col">Seats</th><th scope="col" class="num">$/day</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+      </thead>
+      <tbody>
+        {% for car in cars %}
+          <tr>
+            <td><strong>{{ car.make }} {{ car.model }}</strong></td>
+            <td>{{ car.car_type }}</td>
+            <td><code>{{ car.plate }}</code></td>
+            <td>{{ car.seats }}</td>
+            <td class="num">{{ money(car.price_per_day_cents) }}</td>
+            <td><span class="tag {{ 'tag-warn' if car.status == 'unavailable' else '' }}">{{ car.status|capitalize }}</span></td>
+            <td class="actions-cell">
+              <a class="btn btn-small" href="{{ url_for('staff.edit_car', car_id=car.id) }}" aria-label="Edit {{ car.make }} {{ car.model }}">Edit</a>
+              <a class="btn btn-small" href="{{ url_for('staff.remove_car', car_id=car.id) }}" aria-label="Remove {{ car.make }} {{ car.model }}">Remove</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted small">Unavailable cars stay in the list but are hidden from customer search.</p>
+{% else %}
+  <div class="empty card">
+    <h2>No cars found</h2>
+    <p>{% if q or status %}No cars match that search. <a href="{{ url_for('staff.dashboard') }}">Show all cars</a>{% else %}The fleet is empty. Add the first car.{% endif %}</p>
+  </div>
+{% endif %}
+{% endblock %}

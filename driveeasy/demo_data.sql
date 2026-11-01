@@ -1,5 +1,5 @@
--- Temporary sample cars for trying out the pages.
--- Replace with Zeeshan's seed data (car inventory story) when it is ready.
+-- Car seed data: the starting DriveEasy fleet (ADMIN-1.1, Aryan).
+-- Loaded by: flask --app driveeasy init-db --demo
 INSERT INTO cars (make, model, car_type, seats, transmission, price_per_day_cents, plate, status, features) VALUES
  ('Toyota', 'RAV4',     'SUV',     5, 'Automatic', 7200,  'DRV-101', 'available',   'Air conditioning, Bluetooth, Unlimited kilometres'),
  ('Honda',  'CR-V',     'SUV',     5, 'Automatic', 6800,  'DRV-102', 'available',   'Air conditioning, Apple CarPlay'),

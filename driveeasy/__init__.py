@@ -2,10 +2,11 @@
 
 Application factory. Each team member's feature lives in its own blueprint:
 
-    auth.py     - log in / log out            (Zeeshan, ACC-1; placeholder for now)
-    cars.py     - search cars, car details    (Aryan, UI-1)
-    booking.py  - reserve a car, confirmation (Aryan, UI-2)
-    bookings.py - view / cancel reservations  (Santiago, UI-3; add when ready)
+    auth.py     - log in / log out, roles      (Zeeshan, ACC-1 / ACC-4; placeholder for now)
+    cars.py     - search cars (UI-1, Aryan) and car details (UI-4, Santiago)
+    staff.py    - Manage Cars for staff        (Aryan, ADMIN-1)
+    booking.py  - reserve a car, confirmation  (UI-2, Sprint 2 - built early)
+    bookings.py - view / cancel reservations   (UI-3, Sprint 2; add when ready)
 """
 import os
 import secrets
@@ -30,10 +31,11 @@ def create_app(test_config=None):
     from . import db
     db.init_app(app)
 
-    from . import auth, booking, cars
+    from . import auth, booking, cars, staff
     app.register_blueprint(auth.bp)
     app.register_blueprint(cars.bp)
     app.register_blueprint(booking.bp)
+    app.register_blueprint(staff.bp)
 
     # Santiago's view/cancel blueprint plugs in here, e.g.:
     # from . import bookings; app.register_blueprint(bookings.bp)
@@ -82,3 +84,7 @@ def register_error_pages(app):
     @app.errorhandler(404)
     def not_found(_e):
         return render_template("errors/404.html"), 404
+
+    @app.errorhandler(403)
+    def forbidden(_e):
+        return render_template("errors/403.html"), 403

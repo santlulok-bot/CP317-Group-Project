@@ -86,7 +86,7 @@ def is_car_available(car_id, dates, db=None):
 
 
 def car_types():
-    rows = get_db().execute("SELECT DISTINCT car_type FROM cars ORDER BY car_type").fetchall()
+    rows = get_db().execute("SELECT DISTINCT car_type FROM cars WHERE status != 'removed' ORDER BY car_type").fetchall()
     return [r["car_type"] for r in rows]
 
 

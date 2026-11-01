@@ -1,8 +1,8 @@
 """Database connection helpers (SQLite).
 
-Owner of the schema: Zeeshan (car inventory DB story). The tables in
-schema.sql are the shared contract the search and booking pages rely on;
-if a column is renamed, update cars.py and booking.py to match.
+schema.sql is the shared contract between features: the users table belongs
+to Zeeshan (ACC-1/ACC-4), the cars table and car seed data to Aryan (ADMIN-1.1).
+If a column is renamed, update every feature that reads it.
 """
 import sqlite3
 
@@ -36,19 +36,23 @@ def init_db(with_demo_data=False):
 
 
 def load_demo_data():
-    """Temporary sample data so the pages can be tried out.
-    Replace with Zeeshan's seed script once it is ready."""
+    """Seed data: the starting car fleet (ADMIN-1.1, Aryan) plus test accounts.
+    Zeeshan's ACC-4.1 adds the official staff and manager test accounts."""
     from werkzeug.security import generate_password_hash
 
     db = get_db()
     with current_app.open_resource("demo_data.sql") as f:
         db.executescript(f.read().decode("utf8"))
-    db.execute(
-        "INSERT INTO users (first_name, last_name, email, password_hash, licence_number, role)"
-        " VALUES (?, ?, ?, ?, ?, ?)",
-        ("Alex", "Chen", "alex@example.com", generate_password_hash("demo1234"),
-         "C1234-56789-04821", "customer"),
-    )
+    users = [
+        ("Alex", "Chen", "alex@example.com", "demo1234", "C1234-56789-04821", "customer"),
+        ("Sam", "Patel", "staff@example.com", "staff1234", None, "staff"),
+    ]
+    for first, last, email, password, licence, role in users:
+        db.execute(
+            "INSERT INTO users (first_name, last_name, email, password_hash, licence_number, role)"
+            " VALUES (?, ?, ?, ?, ?, ?)",
+            (first, last, email, generate_password_hash(password), licence, role),
+        )
     db.commit()
 
 

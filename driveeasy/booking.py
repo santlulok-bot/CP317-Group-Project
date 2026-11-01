@@ -6,26 +6,21 @@ waiting for me when I go to pick it up.
 import secrets
 import sqlite3
 
-from flask import Blueprint, abort, flash, g, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from .auth import login_required
 from .db import get_db
 from .rental import is_car_available, parse_dates, price_quote
+from .security import check_csrf
 
 bp = Blueprint("booking", __name__, url_prefix="/book")
 
 
 def get_car_or_404(car_id):
     car = get_db().execute("SELECT * FROM cars WHERE id = ?", (car_id,)).fetchone()
-    if car is None:
+    if car is None or car["status"] == "removed":
         abort(404)
     return car
-
-
-def check_csrf():
-    sent = request.form.get("csrf_token", "")
-    if not sent or not secrets.compare_digest(sent, session.get("csrf_token", "")):
-        abort(400, "Form expired. Please go back and try again.")
 
 
 def new_booking_code(db):

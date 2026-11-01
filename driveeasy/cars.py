@@ -55,7 +55,7 @@ def search():
 @bp.route("/cars/<int:car_id>")
 def detail(car_id):
     car = get_db().execute("SELECT * FROM cars WHERE id = ?", (car_id,)).fetchone()
-    if car is None:
+    if car is None or car["status"] == "removed":
         abort(404)
 
     pickup, return_ = request.args.get("pickup", ""), request.args.get("return", "")

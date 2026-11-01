@@ -47,6 +47,7 @@
           <div class="car-info">
             <h2>{{ car.make }} {{ car.model }}</h2>
             <p class="muted">{{ car.car_type }} · {{ car.seats }} seats · {{ car.transmission }}</p>
+            <p><span class="tag tag-ok">Available</span></p>
           </div>
           <p class="price"><strong>{{ money(car.price_per_day_cents) }}</strong><span>/day</span></p>
           <a class="btn" href="{{ url_for('cars.detail', car_id=car.id, pickup=form.pickup, **{'return': form['return']}) }}"

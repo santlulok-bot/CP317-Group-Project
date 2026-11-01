@@ -1,6 +1,8 @@
 -- DriveEasy schema (shared contract between features).
--- Owner: Zeeshan. Search (UI-1) and booking (UI-2) read cars and reservations;
--- booking writes reservations. Money is stored in cents to avoid rounding errors.
+--   users        - Zeeshan (ACC-1, ACC-4)
+--   cars         - Aryan   (ADMIN-1.1)
+--   reservations - used by search (UI-1) and booking (UI-2, Sprint 2)
+-- Money is stored in cents to avoid rounding errors.
 
 DROP TABLE IF EXISTS reservations;
 DROP TABLE IF EXISTS cars;
@@ -29,7 +31,9 @@ CREATE TABLE cars (
     price_per_day_cents  INTEGER NOT NULL CHECK (price_per_day_cents > 0),
     plate                TEXT NOT NULL UNIQUE,
     status               TEXT NOT NULL DEFAULT 'available'
-                         CHECK (status IN ('available', 'unavailable')),
+                         CHECK (status IN ('available', 'unavailable', 'removed')),
+                         -- 'removed' = taken out of the fleet. Kept (not deleted) so
+                         -- past reservations still point at a real car.
     features             TEXT                    -- short comma-separated list
 );
 
