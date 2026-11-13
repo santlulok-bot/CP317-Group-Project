@@ -6,7 +6,7 @@ Application factory. Each team member's feature lives in its own blueprint:
     cars.py     - search cars (UI-1, Aryan) and car details (UI-4, Santiago)
     staff.py    - Manage Cars for staff        (Aryan, ADMIN-1)
     booking.py  - reserve a car, confirmation  (UI-2, Sprint 2 - built early)
-    bookings.py - view / cancel reservations   (UI-3, Sprint 2; add when ready)
+    bookings.py - My Bookings / rental history (ACC-3, Aryan); cancel route (UI-3) goes here
 """
 import os
 import secrets
@@ -37,8 +37,8 @@ def create_app(test_config=None):
     app.register_blueprint(booking.bp)
     app.register_blueprint(staff.bp)
 
-    # Santiago's view/cancel blueprint plugs in here, e.g.:
-    # from . import bookings; app.register_blueprint(bookings.bp)
+    from . import bookings                     # ACC-3 Rental History (Sprint 2)
+    app.register_blueprint(bookings.bp)
 
     register_template_helpers(app)
     register_error_pages(app)

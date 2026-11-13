@@ -28,18 +28,19 @@ def test_nav_shows_name_and_logout_when_logged_in(client, login):
 
 
 def test_nav_hides_links_to_pages_not_built_yet(client):
-    # My Bookings (Santiago) and Profile (Zeeshan) appear automatically once those blueprints exist.
+    # Profile appears automatically once that page exists.
     html = client.get("/search").get_data(as_text=True)
-    assert "My Bookings" not in html
+    assert "Profile" not in html
 
 
 def test_nav_link_appears_when_teammate_page_is_added(app):
-    from flask import Blueprint
-    bp = Blueprint("bookings", __name__)
-    bp.add_url_rule("/my-bookings", "my_bookings", lambda: "ok")
-    app.register_blueprint(bp)
+    app.add_url_rule("/profile", endpoint="auth.profile", view_func=lambda: "ok")
     html = app.test_client().get("/search").get_data(as_text=True)
-    assert 'href="/my-bookings"' in html
+    assert 'href="/profile"' in html
+
+
+def test_nav_shows_my_bookings_link(client):
+    assert 'href="/my-bookings"' in client.get("/search").get_data(as_text=True)
 
 
 def test_unknown_page_shows_friendly_404(client):

@@ -153,3 +153,25 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 @media (max-width: 760px) {
   .stats, .grid-2, .grid-3 { grid-template-columns: 1fr; }
 }
+
+/* My Bookings - rental history (ACC-3) */
+.history-bar { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.tabs { display: flex; gap: .25rem; border-bottom: 2px solid var(--line); }
+.tab { padding: .5rem 1rem; color: var(--muted); text-decoration: none; font-weight: 600; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+.tab.on { color: var(--ink); border-bottom-color: var(--brand); }
+.tab .count { display: inline-block; min-width: 1.5em; padding: 0 .4em; border-radius: 999px; background: #e4e7eb; color: var(--ink); font-size: .8rem; text-align: center; }
+.date-filter { display: flex; gap: .5rem; align-items: end; flex-wrap: wrap; }
+.date-filter .field { margin: 0; }
+.history-table td { white-space: normal; vertical-align: top; }
+.spent { text-align: right; margin-top: .75rem; }
+@media (max-width: 760px) {
+  .history-bar { flex-direction: column; align-items: stretch; }
+  .date-filter .field { flex: 1; }
+  /* On phones each booking becomes a card instead of a squeezed table row */
+  .history-table thead { display: none; }
+  .history-table, .history-table tbody, .history-table tr, .history-table td { display: block; width: 100%; }
+  .history-table tr { padding: .6rem .8rem; border-bottom: 1px solid var(--line); }
+  .history-table td { border: 0; padding: .2rem 0; display: flex; justify-content: space-between; gap: 1rem; text-align: right; }
+  .history-table td::before { content: attr(data-label); color: var(--muted); font-size: .85rem; text-align: left; }
+  .history-table td.actions-cell { justify-content: flex-end; padding-top: .4rem; }
+}

@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}My Bookings{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>My Bookings</h1>
+  <a class="btn btn-primary" href="{{ url_for('cars.search') }}">Book a Car</a>
+</div>
+
+<div class="history-bar">
+  <nav class="tabs" aria-label="Booking tabs">
+    {% for key, label in [('upcoming', 'Upcoming'), ('past', 'Past')] %}
+      <a class="tab{% if tab == key %} on{% endif %}" href="{{ url_for('bookings.my_bookings', tab=key, **filter_args) }}"
+         {% if tab == key %}aria-current="page"{% endif %}>{{ label }} <span class="count">{{ counts[key] or 0 }}</span></a>
+    {% endfor %}
+  </nav>
+
+  <form class="date-filter" method="get" action="{{ url_for('bookings.my_bookings') }}">
+    <input type="hidden" name="tab" value="{{ tab }}">
+    <div class="field"><label for="from">From</label><input type="date" id="from" name="from" value="{{ raw_from }}"></div>
+    <div class="field"><label for="to">To</label><input type="date" id="to" name="to" value="{{ raw_to }}"></div>
+    <button class="btn" type="submit">Filter</button>
+    {% if filtered %}<a class="small" href="{{ url_for('bookings.my_bookings', tab=tab) }}">Clear</a>{% endif %}
+  </form>
+</div>
+
+{% if errors %}
+  <div class="errors" role="alert">{% for e in errors %}<p>{{ e }}</p>{% endfor %}</div>
+{% elif rows %}
+  <div class="table-wrap card">
+    <table class="cars-table history-table">
+      <thead>
+        <tr><th scope="col">Booking</th><th scope="col">Car</th><th scope="col">Dates</th>
+            <th scope="col" class="num">Total</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+          {% set done = r.status == 'confirmed' and r.end_date <= today %}
+          <tr>
+            <td data-label="Booking"><code>{{ r.booking_code }}</code></td>
+            <td data-label="Car"><strong>{{ r.make }} {{ r.model }}</strong><br><span class="muted small">{{ r.car_type }}</span></td>
+            <td data-label="Dates">{{ r.start_date|md }} – {{ r.end_date|mdy }}<br><span class="muted small">{{ r.days }} day{{ '' if r.days == 1 else 's' }}</span></td>
+            <td class="num" data-label="Total">{{ money(r.total_cents) }}</td>
+            <td data-label="Status">
+              {% if r.status == 'cancelled' %}<span class="tag tag-warn">Cancelled</span>
+              {% elif done %}<span class="tag">Completed</span>
+              {% else %}<span class="tag tag-ok">Confirmed</span>{% endif %}
+            </td>
+            <td class="actions-cell">
+              <a class="btn btn-small" href="{{ url_for('booking.confirmation', code=r.booking_code) }}" aria-label="View booking {{ r.booking_code }}">View</a>
+              {% if tab == 'upcoming' and has_endpoint('bookings.cancel') %}
+                <a class="btn btn-small" href="{{ url_for('bookings.cancel', code=r.booking_code) }}" aria-label="Cancel booking {{ r.booking_code }}">Cancel</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="spent">
+    {{ 'Total for upcoming bookings' if tab == 'upcoming' else 'Total spent' }}{% if filtered %} in these dates{% endif %}:
+    <strong>{{ money(spent_cents) }}</strong>
+    {% if tab == 'past' %}<span class="muted small">(cancelled bookings not counted)</span>{% endif %}
+  </p>
+{% else %}
+  <div class="empty card">
+    {% if filtered %}
+      <h2>No bookings in these dates</h2>
+      <p>You have no {{ tab }} bookings between those dates. <a href="{{ url_for('bookings.my_bookings', tab=tab) }}">Show all</a></p>
+    {% elif tab == 'upcoming' %}
+      <h2>No upcoming bookings</h2>
+      <p>When you book a car, it will show up here.</p>
+      <a class="btn btn-primary" href="{{ url_for('cars.search') }}">Search cars</a>
+    {% else %}
+      <h2>No past bookings yet</h2>
+      <p>Finished and cancelled rentals will show up here.</p>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}
