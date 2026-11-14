@@ -112,8 +112,10 @@ def dashboard():
     """ADMIN-1.2 Staff Dashboard car list."""
     q = request.args.get("q", "").strip()
     status = request.args.get("status", "")
-    sql = "SELECT * FROM cars WHERE status != 'removed'"
-    params = []
+    sql = ("SELECT c.*, (SELECT COUNT(*) FROM reservations r WHERE r.car_id = c.id"
+           " AND r.status = 'confirmed' AND r.end_date > ?) AS upcoming"
+           " FROM cars c WHERE status != 'removed'")
+    params = [today().isoformat()]
     if q:
         sql += " AND (make LIKE ? OR model LIKE ? OR plate LIKE ?)"
         params += [f"%{q}%"] * 3
@@ -173,6 +175,8 @@ def edit_car(car_id):
             )
             db.commit()
             flash(f"{data['make']} {data['model']} was updated.")
+            if car["status"] == "available" and data["status"] == "unavailable":
+                warn_about_upcoming(car_id)
             return redirect(url_for("staff.dashboard"))
     values = form_values(form=request.form) if request.method == "POST" else form_values(car=car)
     return render_template("staff/car_form.html", mode="edit", car=car, values=values, errors=errors,
@@ -207,3 +211,63 @@ def remove_car(car_id):
         flash(f"{car['make']} {car['model']} ({car['plate']}) was removed.")
         return redirect(url_for("staff.dashboard"))
     return render_template("staff/remove.html", car=car, upcoming=upcoming)
+
+
+# --- ADMIN-2 Update Car Availability (Santiago) -----------------------------
+#
+# As a staff member, I want to mark a car as available or unavailable so that
+# cars in repair or maintenance are not offered to customers.
+#
+# Customer search and booking already only use cars with status 'available'
+# (rental.find_available_cars / is_car_available), so flipping the status is
+# enough to hide or show a car everywhere. Existing bookings are NOT cancelled
+# automatically: staff get a warning and decide what to do with the customer.
+
+def upcoming_booking_list(car_id):
+    return get_db().execute(
+        "SELECT r.booking_code, r.start_date, r.end_date, u.first_name, u.last_name"
+        " FROM reservations r JOIN users u ON u.id = r.user_id"
+        " WHERE r.car_id = ? AND r.status = 'confirmed' AND r.end_date > ?"
+        " ORDER BY r.start_date",
+        (car_id, today().isoformat()),
+    ).fetchall()
+
+
+def warn_about_upcoming(car_id):
+    n = upcoming_bookings(car_id)
+    if n:
+        flash(f"Heads up: this car still has {n} upcoming booking{'' if n == 1 else 's'}. "
+              "They were kept - contact the customer or move them to another car.")
+
+
+@bp.route("/cars/<int:car_id>/status", methods=("POST",))
+@staff_required
+def set_status(car_id):
+    """ADMIN-2.1 / 2.2 Switch a car between Available and Unavailable.
+
+    Marking a car Unavailable when it has upcoming bookings shows a warning
+    page first (ADMIN-2.3); staff must confirm before the change is saved."""
+    check_csrf()
+    car = get_car_or_404(car_id)
+    new_status = request.form.get("status", "")
+    if new_status not in STATUSES:
+        abort(400, "Choose a status.")
+    if car["status"] == new_status:
+        flash(f"{car['make']} {car['model']} is already {new_status}.")
+        return redirect(url_for("staff.dashboard"))
+
+    if new_status == "unavailable" and request.form.get("confirm") != "yes":
+        upcoming = upcoming_booking_list(car_id)
+        if upcoming:
+            return render_template("staff/status.html", car=car, new_status=new_status, upcoming=upcoming)
+
+    db = get_db()
+    db.execute("UPDATE cars SET status = ? WHERE id = ?", (new_status, car_id))
+    db.commit()
+    if new_status == "unavailable":
+        flash(f"{car['make']} {car['model']} ({car['plate']}) is now Unavailable "
+              "and hidden from customer search.")
+    else:
+        flash(f"{car['make']} {car['model']} ({car['plate']}) is now Available "
+              "and shows in customer search again.")
+    return redirect(url_for("staff.dashboard"))

@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Create an account{% endblock %}
+
+{% macro err(name) %}
+  {% if errors.get(name) %}<p class="field-error" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}
+{% endmacro %}
+{% macro attrs(name) -%}
+  id="{{ name }}" name="{{ name }}"{% if errors.get(name) %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}
+{%- endmacro %}
+
+{% block content %}
+<div class="auth card">
+  <h1>Create an account</h1>
+  {% if errors %}
+    <div class="errors" role="alert"><p>Please fix the {{ errors|length }} highlighted field{{ '' if errors|length == 1 else 's' }}.</p></div>
+  {% endif %}
+  <form method="post" action="{{ url_for('auth.register') }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label for="first_name">First name</label>
+      <input {{ attrs('first_name') }} value="{{ values.first_name }}" maxlength="50" autocomplete="given-name" required>{{ err('first_name') }}</div>
+    <div class="field"><label for="last_name">Last name</label>
+      <input {{ attrs('last_name') }} value="{{ values.last_name }}" maxlength="50" autocomplete="family-name" required>{{ err('last_name') }}</div>
+    <div class="field"><label for="email">Email</label>
+      <input {{ attrs('email') }} type="email" value="{{ values.email }}" autocomplete="email" required>{{ err('email') }}</div>
+    <div class="field"><label for="password">Password</label>
+      <input {{ attrs('password') }} type="password" autocomplete="new-password" minlength="8" required>{{ err('password') }}
+      <p class="small muted">At least 8 characters.</p></div>
+    <div class="field"><label for="confirm_password">Confirm password</label>
+      <input {{ attrs('confirm_password') }} type="password" autocomplete="new-password" required>{{ err('confirm_password') }}</div>
+    <button class="btn btn-primary btn-block" type="submit">Create Account</button>
+  </form>
+  <p class="small">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+</div>
+{% endblock %}

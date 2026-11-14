@@ -109,7 +109,7 @@ input[readonly] { background: #f1f3f5; }
 .confirm .lines { text-align: left; }
 .actions { display: flex; gap: .75rem; justify-content: center; margin-top: 1.25rem; }
 
-/* Login placeholder */
+/* Log in and create account (ACC-1) */
 .auth { max-width: 380px; margin: 1rem auto; }
 
 /* Phones and small screens */
@@ -154,6 +154,16 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
   .stats, .grid-2, .grid-3 { grid-template-columns: 1fr; }
 }
 
+/* ADMIN-2 Update Car Availability */
+.inline-form { display: inline; }
+.btn-ok { border-color: #1f7a3d; color: #1f5f32; }
+.btn-ok:hover { background: #eaf6ee; }
+.tag-info { border-color: #2f5bd3; color: #1d3f9e; background: #e8effd; margin: 0; }
+.warning { background: var(--warn-bg); border: 1px solid var(--warn-ink); color: var(--warn-ink); border-radius: 8px; padding: .5rem 1rem; margin: 1rem 0; }
+.warning p { margin: .35rem 0; }
+.booking-list { margin: .25rem 0; padding-left: 1.2rem; }
+.actions-cell .btn { padding: 0 .65rem; font-size: .88rem; }
+.actions-cell .btn:first-child, .actions-cell .inline-form .btn { margin-left: 0; }
 /* My Bookings - rental history (ACC-3) */
 .history-bar { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
 .tabs { display: flex; gap: .25rem; border-bottom: 2px solid var(--line); }

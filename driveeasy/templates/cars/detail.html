@@ -16,7 +16,9 @@
       {% if car.status != 'available' %}
         <span class="tag tag-warn">Not available</span>
       {% elif available is not none %}
-        <span class="tag {{ '' if available else 'tag-warn' }}">{{ 'Available for your dates' if available else 'Booked for your dates' }}</span>
+        <span class="tag {{ 'tag-ok' if available else 'tag-warn' }}">{{ 'Available for your dates' if available else 'Booked for your dates' }}</span>
+      {% else %}
+        <span class="tag tag-ok">Available</span>
       {% endif %}
     </p>
     <ul class="features">
@@ -38,7 +40,10 @@
     {% elif dates and not available %}
       <p>This car is already booked for those dates.</p>
       <a class="btn btn-block" href="{{ url_for('cars.search', pickup=pickup, **{'return': return_}) }}">See other available cars</a>
-    {% elif car.status == 'available' %}
+    {% elif car.status != 'available' %}
+      <p>This car can't be booked right now. Try another car of the same type.</p>
+      <a class="btn btn-block" href="{{ url_for('cars.search', type=car.car_type) }}">See other {{ car.car_type }} cars</a>
+    {% else %}
       <form class="date-form" method="get" action="{{ url_for('cars.detail', car_id=car.id) }}">
         <p class="muted">Choose dates to book this car</p>
         <div class="row">

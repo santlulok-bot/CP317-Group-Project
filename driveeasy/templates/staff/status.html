@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Mark {{ car.make }} {{ car.model }} {{ new_status }}{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('staff.dashboard') }}">&larr; Back to Manage Cars</a>
+<div class="form-card card confirm-remove">
+  <h1>Mark this car Unavailable?</h1>
+  <dl class="lines">
+    <div><dt>Car</dt><dd>{{ car.make }} {{ car.model }}</dd></div>
+    <div><dt>Plate</dt><dd>{{ car.plate }}</dd></div>
+    <div><dt>Current status</dt><dd>{{ car.status|capitalize }}</dd></div>
+  </dl>
+
+  <div class="warning" role="alert">
+    <p><strong>This car has {{ upcoming|length }} upcoming booking{{ '' if upcoming|length == 1 else 's' }}.</strong>
+       Marking it Unavailable hides it from new searches, but these bookings will <strong>not</strong> be cancelled.</p>
+    <ul class="booking-list">
+      {% for b in upcoming %}
+        <li><code>{{ b.booking_code }}</code> &middot; {{ b.first_name }} {{ b.last_name }} &middot; {{ b.start_date|mdy }} &ndash; {{ b.end_date|mdy }}</li>
+      {% endfor %}
+    </ul>
+    <p>Contact these customers or move them to another car.</p>
+  </div>
+
+  <form method="post" action="{{ url_for('staff.set_status', car_id=car.id) }}" class="form-actions">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="status" value="unavailable">
+    <input type="hidden" name="confirm" value="yes">
+    <a class="btn" href="{{ url_for('staff.dashboard') }}">Keep Available</a>
+    <button class="btn btn-danger" type="submit">Mark Unavailable Anyway</button>
+  </form>
+</div>
+{% endblock %}

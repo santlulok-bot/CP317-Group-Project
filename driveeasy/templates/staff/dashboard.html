@@ -33,7 +33,7 @@
     <table class="cars-table">
       <thead>
         <tr><th scope="col">Car</th><th scope="col">Type</th><th scope="col">Plate</th>
-            <th scope="col">Seats</th><th scope="col" class="num">$/day</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+            <th scope="col">Seats</th><th scope="col" class="num">$/day</th><th scope="col">Status</th><th scope="col" class="num">Upcoming</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
       </thead>
       <tbody>
         {% for car in cars %}
@@ -44,7 +44,18 @@
             <td>{{ car.seats }}</td>
             <td class="num">{{ money(car.price_per_day_cents) }}</td>
             <td><span class="tag {{ 'tag-warn' if car.status == 'unavailable' else '' }}">{{ car.status|capitalize }}</span></td>
+            <td class="num">{% if car.upcoming %}<span class="tag tag-info" title="Confirmed bookings that haven't ended yet">{{ car.upcoming }} booked</span>{% else %}<span class="muted">-</span>{% endif %}</td>
             <td class="actions-cell">
+              <form method="post" action="{{ url_for('staff.set_status', car_id=car.id) }}" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                {% if car.status == 'available' %}
+                  <input type="hidden" name="status" value="unavailable">
+                  <button class="btn btn-small" type="submit" aria-label="Mark {{ car.make }} {{ car.model }} unavailable">Mark Unavailable</button>
+                {% else %}
+                  <input type="hidden" name="status" value="available">
+                  <button class="btn btn-small btn-ok" type="submit" aria-label="Mark {{ car.make }} {{ car.model }} available">Mark Available</button>
+                {% endif %}
+              </form>
               <a class="btn btn-small" href="{{ url_for('staff.edit_car', car_id=car.id) }}" aria-label="Edit {{ car.make }} {{ car.model }}">Edit</a>
               <a class="btn btn-small" href="{{ url_for('staff.remove_car', car_id=car.id) }}" aria-label="Remove {{ car.make }} {{ car.model }}">Remove</a>
             </td>
@@ -53,7 +64,7 @@
       </tbody>
     </table>
   </div>
-  <p class="muted small">Unavailable cars stay in the list but are hidden from customer search.</p>
+  <p class="muted small">Unavailable cars (e.g. in repair or maintenance) stay in the list but are hidden from customer search. Existing bookings are never cancelled automatically.</p>
 {% else %}
   <div class="empty card">
     <h2>No cars found</h2>

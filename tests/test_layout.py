@@ -27,16 +27,22 @@ def test_nav_shows_name_and_logout_when_logged_in(client, login):
     assert "Log out" in html
 
 
-def test_nav_hides_links_to_pages_not_built_yet(client):
-    # Profile appears automatically once that page exists.
+def test_nav_hides_links_to_pages_not_built_yet(app, client, monkeypatch):
+    # Exercise the original absent-endpoint hook in an isolated fixture, even
+    # now that Profile is implemented. The other routes remain unchanged.
+    monkeypatch.delitem(app.view_functions, "auth.profile", raising=False)
     html = client.get("/search").get_data(as_text=True)
     assert "Profile" not in html
 
 
 def test_nav_link_appears_when_teammate_page_is_added(app):
-    app.add_url_rule("/profile", endpoint="auth.profile", view_func=lambda: "ok")
+    from flask import url_for
+    if "auth.profile" not in app.view_functions:
+        app.add_url_rule("/profile", endpoint="auth.profile", view_func=lambda: "ok")
+    with app.test_request_context():
+        target = url_for("auth.profile")
     html = app.test_client().get("/search").get_data(as_text=True)
-    assert 'href="/profile"' in html
+    assert f'href="{target}"' in html
 
 
 def test_nav_shows_my_bookings_link(client):

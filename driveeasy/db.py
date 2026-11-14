@@ -36,8 +36,8 @@ def init_db(with_demo_data=False):
 
 
 def load_demo_data():
-    """Seed data: the starting car fleet (ADMIN-1.1, Aryan) plus test accounts.
-    Zeeshan's ACC-4.1 adds the official staff and manager test accounts."""
+    """Seed data: the starting car fleet (ADMIN-1.1, Aryan) plus one test
+    account per role (ACC-4.1, Zeeshan)."""
     from werkzeug.security import generate_password_hash
 
     db = get_db()
@@ -46,6 +46,7 @@ def load_demo_data():
     users = [
         ("Alex", "Chen", "alex@example.com", "demo1234", "C1234-56789-04821", "customer"),
         ("Sam", "Patel", "staff@example.com", "staff1234", None, "staff"),
+        ("Morgan", "Lee", "manager@example.com", "manager1234", None, "manager"),
     ]
     for first, last, email, password, licence, role in users:
         db.execute(

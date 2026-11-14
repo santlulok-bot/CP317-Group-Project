@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Cancel booking · DriveEasy{% endblock %}
+{% block content %}
+<section class="card" style="max-width:44rem;margin:2rem auto;padding:1.5rem">
+  <h1>{% if booking.status == 'cancelled' %}Booking already cancelled{% else %}Cancel this booking?{% endif %}</h1>
+  <p>Your rental history will be kept. This action does not issue a payment refund.</p>
+  {% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}
+  <dl>
+    <dt>Booking code</dt><dd><strong>{{ booking.booking_code }}</strong></dd>
+    <dt>Car</dt><dd>{{ booking.make }} {{ booking.model }} · {{ booking.car_type }}</dd>
+    <dt>Pickup</dt><dd>{{ booking.start_date|mdy_long }}</dd>
+    <dt>Return</dt><dd>{{ booking.end_date|mdy_long }}</dd>
+    <dt>Original booking total</dt><dd>{{ money(booking.total_cents) }}</dd>
+    <dt>Status</dt><dd>{{ booking.status|capitalize }}</dd>
+  </dl>
+  {% if can_cancel %}
+  <form method="post" action="{{ url_for('bookings.cancel', code=booking.booking_code) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-danger" type="submit">Confirm cancellation</button>
+    <a href="{{ url_for('bookings.my_bookings') }}">Keep my booking</a>
+  </form>
+  {% else %}
+  {% if booking.status != 'cancelled' %}<p>Cancellation is available only before the pickup date.</p>{% endif %}
+  <a class="btn" href="{{ url_for('bookings.my_bookings', tab='past' if booking.status == 'cancelled' else 'upcoming') }}">Back to My Bookings</a>
+  {% endif %}
+</section>
+{% endblock %}

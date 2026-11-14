@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Car not found{% endblock %}
+{% block content %}
+<div class="empty card">
+  <h1>Car not found</h1>
+  <p>This car isn't in our fleet any more, or the link is wrong.</p>
+  <a class="btn" href="{{ url_for('cars.search') }}">Search available cars</a>
+</div>
+{% endblock %}

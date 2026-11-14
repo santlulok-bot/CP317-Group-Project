@@ -163,7 +163,10 @@ def test_confirmation_page_links_to_my_bookings(client, login):
 
 def test_cancel_button_appears_when_ui3_route_exists(app, add_reservation):
     seed(add_reservation)
-    app.add_url_rule("/my-bookings/<code>/cancel", endpoint="bookings.cancel", view_func=lambda code: "ok")
+    # Reuse the real route when UI-3 is implemented; retain compatibility with
+    # the original absent-route fixture without overwriting its endpoint.
+    if "bookings.cancel" not in app.view_functions:
+        app.add_url_rule("/my-bookings/<code>/cancel", endpoint="bookings.cancel", view_func=lambda code: "ok")
     c = app.test_client()
     c.post("/auth/login", data={"email": "alex@example.com", "password": "demo1234"})
     html = c.get("/my-bookings").get_data(as_text=True)
@@ -171,7 +174,9 @@ def test_cancel_button_appears_when_ui3_route_exists(app, add_reservation):
     assert "/cancel" not in c.get("/my-bookings?tab=past").get_data(as_text=True)
 
 
-def test_no_cancel_button_before_ui3_exists(client, login, add_reservation):
+def test_no_cancel_button_before_ui3_exists(app, client, login, add_reservation, monkeypatch):
+    # Keep testing the original has_endpoint absence behavior in this fixture.
+    monkeypatch.delitem(app.view_functions, "bookings.cancel", raising=False)
     seed(add_reservation)
     login()
     assert "/cancel" not in history(client)

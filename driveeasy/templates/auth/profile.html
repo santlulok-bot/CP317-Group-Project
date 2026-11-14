@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<section class="card form-card" aria-labelledby="profile-heading" style="margin-inline:auto">
+  <div class="page-head"><h1 id="profile-heading">My profile</h1><span class="tag tag-ok">Private account</span></div>
+  <p class="muted">View and update your own account details.</p>
+  {% if errors %}
+  <div class="errors" role="alert"><p>Your changes were not saved. Please correct the fields below.</p></div>
+  {% endif %}
+  <form method="post" action="{{ url_for('auth.profile') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="grid-2">
+      <div class="field">
+        <label for="first_name">First name</label>
+        <input id="first_name" name="first_name" type="text" autocomplete="given-name" value="{{ values.first_name }}" maxlength="80" required
+               {% if errors.first_name %}aria-invalid="true" aria-describedby="first-name-error"{% endif %}>
+        {% if errors.first_name %}<span class="field-error" id="first-name-error">{{ errors.first_name }}</span>{% endif %}
+      </div>
+      <div class="field">
+        <label for="last_name">Last name</label>
+        <input id="last_name" name="last_name" type="text" autocomplete="family-name" value="{{ values.last_name }}" maxlength="80" required
+               {% if errors.last_name %}aria-invalid="true" aria-describedby="last-name-error"{% endif %}>
+        {% if errors.last_name %}<span class="field-error" id="last-name-error">{{ errors.last_name }}</span>{% endif %}
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" value="{{ values.email }}" maxlength="254" required
+               aria-describedby="email-help{% if errors.email %} email-error{% endif %}" {% if errors.email %}aria-invalid="true"{% endif %}>
+        <span class="small muted" id="email-help">Changing your email requires your current password.</span>
+        {% if errors.email %}<span class="field-error" id="email-error">{{ errors.email }}</span>{% endif %}
+      </div>
+      <div class="field">
+        <label for="phone">Phone (optional)</label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel" value="{{ values.phone }}"
+               aria-describedby="phone-help{% if errors.phone %} phone-error{% endif %}" {% if errors.phone %}aria-invalid="true"{% endif %}>
+        <span class="small muted" id="phone-help">7–15 digits; an international + prefix and common separators are accepted.</span>
+        {% if errors.phone %}<span class="field-error" id="phone-error">{{ errors.phone }}</span>{% endif %}
+      </div>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:1rem 0">
+    <p><strong>Stored licence:</strong>
+      {% if has_licence %}<span aria-label="Licence number is masked">••••••••</span>
+      {% else %}<span>Not provided</span>{% endif %}
+    </p>
+    <div class="field">
+      <label for="licence_number">Replacement licence number (optional)</label>
+      <input id="licence_number" name="licence_number" type="text" autocomplete="off" maxlength="40"
+             aria-describedby="licence-help{% if errors.licence_number %} licence-error{% endif %}" {% if errors.licence_number %}aria-invalid="true"{% endif %}>
+      <span class="small muted" id="licence-help">Leave blank to keep your stored number. Project format: 3–40 letters, digits, spaces or hyphens; this is not a check of legal licence validity. For privacy, replacement values are not redisplayed after errors.</span>
+      {% if errors.licence_number %}<span class="field-error" id="licence-error">{{ errors.licence_number }}</span>{% endif %}
+    </div>
+    {% if has_licence %}
+    <p><label for="clear_licence" class="small"><input id="clear_licence" name="clear_licence" type="checkbox" value="1" style="width:auto;min-height:auto;margin-right:.4rem">Remove my stored licence number</label></p>
+    {% endif %}
+    <div class="field">
+      <label for="current_password">Current password (only required when changing email)</label>
+      <input id="current_password" name="current_password" type="password" autocomplete="current-password"
+             {% if errors.current_password %}aria-invalid="true" aria-describedby="password-error"{% endif %}>
+      {% if errors.current_password %}<span class="field-error" id="password-error">{{ errors.current_password }}</span>{% endif %}
+    </div>
+    <div class="form-actions"><button class="btn btn-primary" type="submit">Save changes</button><a class="btn" href="{{ url_for('bookings.my_bookings') }}">My Bookings</a></div>
+  </form>
+</section>
+{% endblock %}

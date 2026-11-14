@@ -2,7 +2,7 @@
 
 Application factory. Each team member's feature lives in its own blueprint:
 
-    auth.py     - log in / log out, roles      (Zeeshan, ACC-1 / ACC-4; placeholder for now)
+    auth.py     - register, log in / log out, roles (Zeeshan, ACC-1 / ACC-4)
     cars.py     - search cars (UI-1, Aryan) and car details (UI-4, Santiago)
     staff.py    - Manage Cars for staff        (Aryan, ADMIN-1)
     booking.py  - reserve a car, confirmation  (UI-2, Sprint 2 - built early)
@@ -31,13 +31,13 @@ def create_app(test_config=None):
     from . import db
     db.init_app(app)
 
-    from . import auth, booking, cars, staff
+    from . import auth, booking, cars, staff, profile
     app.register_blueprint(auth.bp)
     app.register_blueprint(cars.bp)
     app.register_blueprint(booking.bp)
     app.register_blueprint(staff.bp)
 
-    from . import bookings                     # ACC-3 Rental History (Sprint 2)
+    from . import bookings, cancellation                     # ACC-3 Rental History (Sprint 2)
     app.register_blueprint(bookings.bp)
 
     register_template_helpers(app)

@@ -1,9 +1,9 @@
-"""UI-1 Search Cars (Aryan).
+"""UI-1 Search Cars (Aryan) and UI-4 View Car Details (Santiago).
 
 As a customer, I want to search for cars by type and by the dates I need
 so that I can quickly find a car that works for my trip.
 """
-from flask import Blueprint, abort, render_template, request
+from flask import Blueprint, render_template, request
 
 from .db import get_db
 from .rental import car_types, find_available_cars, is_car_available, parse_dates, price_quote
@@ -54,9 +54,14 @@ def search():
 
 @bp.route("/cars/<int:car_id>")
 def detail(car_id):
+    """UI-4 View Car Details (Santiago).
+
+    As a customer, I want to see a car's details so that I can decide whether to book it.
+    Removed cars and unknown ids show a "car not found" page (UI-4.3).
+    """
     car = get_db().execute("SELECT * FROM cars WHERE id = ?", (car_id,)).fetchone()
     if car is None or car["status"] == "removed":
-        abort(404)
+        return render_template("cars/not_found.html"), 404
 
     pickup, return_ = request.args.get("pickup", ""), request.args.get("return", "")
     dates, errors, quote, available = None, [], None, None
