@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Customer Preference Report{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Customer Preference Report</h1>
+  <a class="btn" href="{{ url_for('reports.index') }}">All reports</a>
+</div>
+
+<form class="filter-bar" method="get" action="{{ url_for('reports.preferences') }}">
+  <div class="field"><label for="from">Pick-ups from</label><input type="date" id="from" name="from" value="{{ raw_from }}"></div>
+  <div class="field"><label for="to">To</label><input type="date" id="to" name="to" value="{{ raw_to }}"></div>
+  <button class="btn" type="submit">Show</button>
+</form>
+
+{% if errors %}
+  <div class="errors" role="alert">{% for e in errors %}<p>{{ e }}</p>{% endfor %}</div>
+{% else %}
+  <p class="muted">Rentals picked up from {{ start|mdy }} to {{ end|mdy }}.</p>
+  {% if not summary.enough_data %}
+    <div class="empty card">
+      <h2>Not enough rentals to report</h2>
+      <p>This range has fewer than {{ min_group }} confirmed rentals, so no figures are shown. Choose a wider range.</p>
+    </div>
+  {% else %}
+    <div class="stats">
+      <div class="tile card"><span class="muted">Rentals</span><strong id="total-rentals">{{ summary.total }}</strong></div>
+      <div class="tile card"><span class="muted">Average rental length</span><strong id="avg-days">{{ summary.avg_days }} days</strong></div>
+      <div class="tile card"><span class="muted">Most popular type</span><strong>{{ summary.top_type or '–' }}</strong></div>
+    </div>
+
+    <h2>Preferred car types</h2>
+    <div class="table-wrap card">
+      <table class="cars-table" id="types-table">
+        <thead><tr><th scope="col">Car type</th><th scope="col" class="num">Rentals</th>
+                   <th scope="col" class="num">Share</th><th scope="col" class="num">Avg length</th></tr></thead>
+        <tbody>
+          {% for t in summary.types %}
+            <tr>
+              <td>{{ t.label }}</td>
+              {% if t.hidden %}
+                <td class="num muted" colspan="3">Fewer than {{ min_group }} rentals (hidden for privacy)</td>
+              {% else %}
+                <td class="num">{{ t.rentals }}</td><td class="num">{{ t.share }}%</td><td class="num">{{ t.avg_days }} days</td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Rental lengths</h2>
+    <div class="table-wrap card">
+      <table class="cars-table" id="lengths-table">
+        <thead><tr><th scope="col">Length</th><th scope="col" class="num">Rentals</th><th scope="col" class="num">Share</th></tr></thead>
+        <tbody>
+          {% for b in summary.lengths %}
+            <tr>
+              <td>{{ b.label }}</td>
+              {% if b.hidden %}
+                <td class="num muted" colspan="2">{% if b.rentals is none %}Fewer than {{ min_group }} (hidden){% endif %}</td>
+              {% else %}
+                <td class="num">{{ b.rentals }}</td><td class="num">{{ b.share }}%</td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+  <p class="muted small">All figures are grouped. No customer names or accounts are shown, any group with fewer than {{ min_group }} rentals is hidden,
+     and this report must never be used to set prices for individual customers.</p>
+{% endif %}
+{% endblock %}

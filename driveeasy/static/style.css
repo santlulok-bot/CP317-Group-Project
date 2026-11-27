@@ -185,3 +185,8 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
   .history-table td::before { content: attr(data-label); color: var(--muted); font-size: .85rem; text-align: left; }
   .history-table td.actions-cell { justify-content: flex-end; padding-top: .4rem; }
 }
+
+/* Sprint 3 manager reports (REP-1, REP-3) */
+.report-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .75rem; }
+.report-card h2 { font-size: 1.1rem; margin: 0 0 .25rem; }
+.report-day { margin-top: .5rem; }

@@ -60,6 +60,30 @@ GitHub Actions also runs every test automatically on each upload (see the **Acti
 | ACC-3 View Rental History | 2 | Aryan | `bookings.py`, `templates/bookings/my_bookings.html`, `tests/test_history.py` |
 | UI-3 Cancel a Booking | 2 | Zeeshan | `cancellation.py`, `templates/bookings/cancel.html`, `tests/test_cancellation.py` |
 | ADMIN-2 Update Car Availability | 2 | Santiago | `staff.py` (`set_status`), `templates/staff/status.html`, `tests/test_availability.py` |
+| REP-1 Daily Rental Summary | 3 | Santiago | `reports.py` (`daily`), `templates/reports/daily.html`, `tests/test_reports_daily.py` |
+| REP-2 Vehicle Demand Report | 3 | Zeeshan | *in progress*: add a `demand` route to `reports.py` |
+| REP-3 Customer Preference Report | 3 | Aryan | `reports.py` (`preferences`), `templates/reports/preferences.html`, `tests/test_reports_preferences.py` |
+| SYS-1 System Integration | 3 | All | Reports nav + `manager_required` in `auth.py`, `tests/test_sprint3_integration.py` (end-to-end), this README |
+
+## Manager reports (Sprint 3)
+
+Log in as `manager@example.com` / `manager1234` and click **Reports** in the staff nav (or the Reports button on Manage Cars).
+Only manager accounts can open them; staff and customers get a 403 page, even by typing the URL.
+
+| Report | URL | What it shows |
+|---|---|---|
+| Daily Rental Summary (REP-1) | `/staff/reports/daily?date=YYYY-MM-DD` | Cars picked up and returned on one day, with totals. Defaults to today. |
+| Customer Preference Report (REP-3) | `/staff/reports/preferences?from=...&to=...` | Car types ranked by rentals, average rental length and length groups. Defaults to the last 90 days. Groups with fewer than 3 rentals are hidden so no customer can be identified. |
+
+Every report counts **confirmed** bookings only; cancelled bookings stay in the database but are left out.
+To see the reports with data, run `flask --app driveeasy bookings seed-demo` after `init-db --demo`, or make a few bookings as the demo customer.
+
+## Final delivery checklist
+
+1. `pip install -r requirements.txt`
+2. `flask --app driveeasy init-db --demo` then `flask --app driveeasy bookings seed-demo`
+3. `python -m pytest -q`: every test should pass (270 at the end of Sprint 3)
+4. `flask --app driveeasy run` and walk through: register → search → details → book → My Bookings → cancel, then staff (Manage Cars, availability) and manager (Reports)
 
 ## Project layout
 
@@ -75,6 +99,9 @@ driveeasy/
   cars.py          UI-1 Search Cars + UI-4 View Car Details
   staff.py         ADMIN-1 Manage Cars (staff only)
   booking.py       UI-2 Book a Car + confirmation (Sprint 2)
+  bookings.py      ACC-3 My Bookings; cancellation.py adds UI-3 Cancel
+  profile.py       ACC-2 Manage Customer Profile
+  reports.py       REP-1 / REP-3 manager reports; REP-2 goes here (Sprint 3)
   templates/base.html   shared layout and navigation
   static/style.css      shared styles
 tests/             pytest tests, one file per feature
@@ -89,8 +116,9 @@ tests/             pytest tests, one file per feature
 5. The nav bar links appear by themselves once these endpoint names exist:
    - `bookings.my_bookings` → **My Bookings** (UI-3)
    - `auth.profile` → **Profile**
-   - `staff.reports` → **Reports** in the staff nav
-6. Keep these names when replacing the login code: `g.user`, `login_required`, `staff_required`.
+   - `reports.index` → **Reports** in the staff nav (managers only)
+   - `reports.demand` → REP-2 shows up on the Reports page (Zeeshan)
+6. Keep these names when replacing the login code: `g.user`, `login_required`, `staff_required`, `manager_required`.
 7. Car status is `available`, `unavailable` or `removed`. Removed cars are kept for booking history but hidden everywhere.
 8. Cancelling a booking = set `reservations.status` to `'cancelled'`. Search automatically treats the car as free again.
 

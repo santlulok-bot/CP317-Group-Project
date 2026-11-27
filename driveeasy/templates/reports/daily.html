@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Daily Rental Summary{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Daily Rental Summary</h1>
+  <a class="btn" href="{{ url_for('reports.index') }}">All reports</a>
+</div>
+
+<form class="filter-bar" method="get" action="{{ url_for('reports.daily') }}">
+  <div class="field">
+    <label for="date">Day</label>
+    <input type="date" id="date" name="date" value="{{ raw }}" {% if error %}aria-invalid="true"{% endif %}>
+  </div>
+  <button class="btn" type="submit">Show</button>
+  {% if day %}
+    <a class="btn btn-small" href="{{ url_for('reports.daily', date=prev_day) }}">&larr; Previous day</a>
+    <a class="btn btn-small" href="{{ url_for('reports.daily', date=next_day) }}">Next day &rarr;</a>
+  {% endif %}
+</form>
+
+{% if error %}
+  <div class="errors" role="alert"><p>{{ error }}</p></div>
+{% else %}
+  <h2 class="report-day">{{ day|mdy_long }}</h2>
+  <div class="stats">
+    <div class="tile card"><span class="muted">Pick-ups</span><strong id="total-pickups">{{ pickups|length }}</strong></div>
+    <div class="tile card"><span class="muted">Returns</span><strong id="total-returns">{{ returns|length }}</strong></div>
+    <div class="tile card"><span class="muted">Cars to clean</span><strong>{{ returns|length }}</strong></div>
+  </div>
+
+  {% for title, rows, empty in [('Picked up', pickups, 'No pick-ups on this day.'), ('Returned', returns, 'No returns on this day.')] %}
+    <h3>{{ title }}</h3>
+    {% if rows %}
+      <div class="table-wrap card">
+        <table class="cars-table">
+          <thead><tr><th scope="col">Booking</th><th scope="col">Car</th><th scope="col">Plate</th>
+                     <th scope="col">Customer</th><th scope="col">Rental</th></tr></thead>
+          <tbody>
+            {% for r in rows %}
+              <tr>
+                <td><code>{{ r.booking_code }}</code></td>
+                <td><strong>{{ r.make }} {{ r.model }}</strong> <span class="muted small">{{ r.car_type }}</span></td>
+                <td><code>{{ r.plate }}</code></td>
+                <td>{{ r.first_name }} {{ r.last_initial }}.</td>
+                <td>{{ r.start_date|md }} – {{ r.end_date|mdy }} <span class="muted small">({{ r.days }} day{{ '' if r.days == 1 else 's' }})</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">{{ empty }}</p>
+    {% endif %}
+  {% endfor %}
+  <p class="muted small">Only confirmed bookings are shown. Cancelled bookings are left out.</p>
+{% endif %}
+{% endblock %}

@@ -56,6 +56,19 @@ def staff_required(view):
     return wrapped
 
 
+def manager_required(view):
+    """ACC-4 / REP-1 to REP-3: only managers may open the report pages."""
+    @functools.wraps(view)
+    def wrapped(**kwargs):
+        if g.user is None:
+            flash("Please log in with a manager account.")
+            return redirect(url_for("auth.login", next=request.full_path))
+        if g.user["role"] != "manager":
+            abort(403)
+        return view(**kwargs)
+    return wrapped
+
+
 def safe_next(target):
     """Only allow redirects back into this site (prevents open redirects)."""
     if target and target.startswith("/") and not target.startswith("//"):

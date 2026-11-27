@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Reports</h1>
+</div>
+<p class="muted">Manager-only reports built from confirmed bookings. Cancelled bookings are not counted.</p>
+
+<div class="report-list">
+  {% for endpoint, story, title, blurb in reports %}
+    <div class="card report-card">
+      {% if has_endpoint(endpoint) %}
+        <h2><a href="{{ url_for(endpoint) }}">{{ title }}</a></h2>
+      {% else %}
+        <h2>{{ title }} <span class="tag">Coming soon</span></h2>
+      {% endif %}
+      <p class="muted small">{{ story }} · {{ blurb }}</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
