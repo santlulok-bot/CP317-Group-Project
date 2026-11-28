@@ -61,7 +61,7 @@ GitHub Actions also runs every test automatically on each upload (see the **Acti
 | UI-3 Cancel a Booking | 2 | Zeeshan | `cancellation.py`, `templates/bookings/cancel.html`, `tests/test_cancellation.py` |
 | ADMIN-2 Update Car Availability | 2 | Santiago | `staff.py` (`set_status`), `templates/staff/status.html`, `tests/test_availability.py` |
 | REP-1 Daily Rental Summary | 3 | Santiago | `reports.py` (`daily`), `templates/reports/daily.html`, `tests/test_reports_daily.py` |
-| REP-2 Vehicle Demand Report | 3 | Zeeshan | *in progress*: add a `demand` route to `reports.py` |
+| REP-2 Vehicle Demand Report | 3 | Zeeshan | `reports.py` (`demand`), `templates/reports/demand.html`, `tests/test_demand.py` |
 | REP-3 Customer Preference Report | 3 | Aryan | `reports.py` (`preferences`), `templates/reports/preferences.html`, `tests/test_reports_preferences.py` |
 | SYS-1 System Integration | 3 | All | Reports nav + `manager_required` in `auth.py`, `tests/test_sprint3_integration.py` (end-to-end), this README |
 
@@ -82,7 +82,7 @@ To see the reports with data, run `flask --app driveeasy bookings seed-demo` aft
 
 1. `pip install -r requirements.txt`
 2. `flask --app driveeasy init-db --demo` then `flask --app driveeasy bookings seed-demo`
-3. `python -m pytest -q`: every test should pass (270 at the end of Sprint 3)
+3. `python -m pytest -q`: every test should pass (309 at the end of Sprint 3)
 4. `flask --app driveeasy run` and walk through: register → search → details → book → My Bookings → cancel, then staff (Manage Cars, availability) and manager (Reports)
 
 ## Project layout

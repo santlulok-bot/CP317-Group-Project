@@ -37,7 +37,7 @@
       <p><strong>{{ dates.start|md }} – {{ dates.end|mdy }} ({{ dates.days }} day{{ '' if dates.days == 1 else 's' }})</strong>
          · {{ money(quote.subtotal_cents) }} before tax</p>
       <a class="btn btn-primary btn-block" href="{{ url_for('booking.new', car_id=car.id, pickup=pickup, **{'return': return_}) }}">Book This Car</a>
-    {% elif dates and not available %}
+    {% elif dates and not available and car.status == 'available' %}
       <p>This car is already booked for those dates.</p>
       <a class="btn btn-block" href="{{ url_for('cars.search', pickup=pickup, **{'return': return_}) }}">See other available cars</a>
     {% elif car.status != 'available' %}

@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Vehicle Demand Report{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Vehicle Demand Report</h1>
+  <a class="btn" href="{{ url_for('reports.index') }}">All reports</a>
+</div>
+
+<form class="filter-bar" method="get" action="{{ url_for('reports.demand') }}">
+  <div class="field"><label for="from">Pick-ups from</label><input type="date" id="from" name="from" value="{{ raw_from }}"></div>
+  <div class="field"><label for="to">To</label><input type="date" id="to" name="to" value="{{ raw_to }}"></div>
+  <button class="btn" type="submit">Show</button>
+</form>
+
+<p class="muted">Counts confirmed bookings by pick-up date, with each booking counted once regardless of rental length.
+  Cancelled bookings are excluded. This measures booked rentals, not vehicle occupancy, revenue or unfulfilled demand.</p>
+{% if errors %}
+  <div class="errors" role="alert">{% for e in errors %}<p>{{ e }}</p>{% endfor %}</div>
+{% else %}
+  <p class="muted">Pick-up dates from {{ start|mdy }} through {{ end|mdy }} (both dates inclusive).</p>
+  <div class="stats">
+    <div class="tile card"><span class="muted">Booked rentals</span><strong id="total-rentals">{{ summary.total }}</strong></div>
+    <div class="tile card"><span class="muted">Car types rented</span><strong id="total-types">{{ summary.types|length }}</strong></div>
+    <div class="tile card"><span class="muted">Most rented type</span><strong>{{ summary.top_type or '–' }}</strong></div>
+  </div>
+
+  {% if not summary.total %}
+    <div class="empty card">
+      <h2>No rentals in this date range</h2>
+      <p>No confirmed bookings have a pick-up date in this range. Choose another range.</p>
+    </div>
+  {% else %}
+    <h2>Car types ranked by booked rentals</h2>
+    <p class="muted small">Sorted by rental count, then car type alphabetically for ties. Shares are rounded to one decimal place.</p>
+    <div class="table-wrap card">
+      <table class="cars-table" id="demand-table">
+        <thead><tr><th scope="col" class="num">Rank</th><th scope="col">Car type</th>
+                   <th scope="col" class="num">Rentals</th><th scope="col" class="num">Share</th></tr></thead>
+        <tbody>
+          {% for t in summary.types %}
+            <tr>
+              <td class="num">{{ loop.index }}</td><td>{{ t.label }}</td>
+              <td class="num">{{ t.rentals }}</td><td class="num">{{ t.share }}%</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <section class="card" id="demand-chart" aria-labelledby="demand-chart-title">
+      <h2 id="demand-chart-title">Rental counts by car type</h2>
+      <p class="muted small">Bar length is relative to the most rented car type. Counts match the ranked table.</p>
+      {% for t in summary.types %}
+        <p>
+          <label for="demand-bar-{{ loop.index }}">{{ t.label }}: {{ t.rentals }} rental{% if t.rentals != 1 %}s{% endif %} ({{ t.share }}%)</label><br>
+          <meter id="demand-bar-{{ loop.index }}" min="0" max="{{ summary.max_rentals }}" value="{{ t.rentals }}" style="width: 100%">{{ t.rentals }} rentals</meter>
+        </p>
+      {% endfor %}
+    </section>
+  {% endif %}
+  <p class="muted small">Only grouped car-type counts are shown; no customer details or booking codes are included.</p>
+{% endif %}
+{% endblock %}

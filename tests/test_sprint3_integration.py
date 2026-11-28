@@ -172,6 +172,38 @@ def test_it08_daily_summary_counts_real_bookings(client):
     assert cancelled not in html
 
 
+def test_it09_demand_counts_real_bookings_and_excludes_cancellations(app, client):
+    """UI-2 -> REP-2 -> UI-3 -> REP-2: counts follow real booking status."""
+    register_and_login(client)
+    sedan = booking_code(book(client))
+    suv = booking_code(book(client, 1))
+
+    as_role(client, "manager@example.com", "manager1234")
+    url = f"/staff/reports/demand?from={PICKUP}&to={PICKUP}"
+    response = client.get(url)
+    assert response.status_code == 200
+    before = response.get_data(as_text=True)
+    assert re.search(r'id="total-rentals">2<', before)
+    assert re.search(r'<td>SUV</td>\s*<td class="num">1</td>', before)
+    assert re.search(r'<td>Sedan</td>\s*<td class="num">1</td>', before)
+
+    as_role(client, "jordan@example.com", "secret123")
+    token = get_csrf(client, f"/my-bookings/{sedan}/cancel")
+    cancelled = client.post(f"/my-bookings/{sedan}/cancel", data={"csrf_token": token})
+    assert cancelled.status_code == 303
+    assert reservation(app, sedan)["status"] == "cancelled"
+    assert reservation(app, suv)["status"] == "confirmed"
+
+    as_role(client, "manager@example.com", "manager1234")
+    after = client.get(url).get_data(as_text=True)
+    assert re.search(r'id="total-rentals">1<', after)
+    assert re.search(r'<td>SUV</td>\s*<td class="num">1</td>', after)
+    assert "Sedan" not in after and 'max="1" value="1"' in after
+    for html in (before, after):
+        for detail in ("Jordan", "Rivera", "jordan@example.com", sedan, suv):
+            assert detail not in html
+
+
 def test_it10_preference_report_uses_real_bookings(client):
     """UI-2 -> REP-3: rentals made through the booking page are grouped by type"""
     register_and_login(client)
@@ -189,7 +221,7 @@ def test_it10_preference_report_uses_real_bookings(client):
 
 def test_it11_only_managers_see_and_open_reports(client, login):
     """ACC-4 -> SYS-1.1"""
-    pages = ["/staff/reports/", "/staff/reports/daily", "/staff/reports/preferences"]
+    pages = ["/staff/reports/", "/staff/reports/daily", "/staff/reports/demand", "/staff/reports/preferences"]
 
     login("manager@example.com", "manager1234")
     dash = client.get("/staff/").get_data(as_text=True)
@@ -203,9 +235,10 @@ def test_it11_only_managers_see_and_open_reports(client, login):
         assert all(client.get(p).status_code == 403 for p in pages)
 
 
-def test_reports_page_lists_built_reports_and_marks_rep2_pending(client, login):
+def test_reports_page_lists_all_built_reports(client, login):
     login("manager@example.com", "manager1234")
     html = client.get("/staff/reports/").get_data(as_text=True)
     assert 'href="/staff/reports/daily"' in html
+    assert 'href="/staff/reports/demand"' in html
     assert 'href="/staff/reports/preferences"' in html
-    assert "Vehicle Demand Report" in html            # REP-2 shown as coming until Zeeshan's route exists
+    assert "Vehicle Demand Report" in html

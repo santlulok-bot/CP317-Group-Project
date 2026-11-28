@@ -93,6 +93,14 @@ def test_only_managers_can_open_the_report(client, login, email, password):
     assert client.get(URL).status_code == 403
 
 
+def test_blocked_staff_see_managers_only_message(client, login):
+    login("staff@example.com", "staff1234")
+    html = client.get(URL).get_data(as_text=True)
+    assert "Managers only" in html
+    assert "only for DriveEasy staff and managers" not in html
+    assert 'href="/staff/"' in html                       # way back to Manage Cars
+
+
 def test_guest_is_sent_to_login(client):
     resp = client.get(URL)
     assert resp.status_code == 302

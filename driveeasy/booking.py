@@ -5,8 +5,9 @@ waiting for me when I go to pick it up.
 """
 import secrets
 import sqlite3
+from typing import Any
 
-from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, g, redirect, render_template, request, session, url_for
 
 from .auth import login_required
 from .db import get_db
@@ -34,8 +35,9 @@ def new_booking_code(db):
 @login_required
 def new(car_id):
     car = get_car_or_404(car_id)
-    pickup = request.values.get("pickup", "")
-    return_ = request.values.get("return", "")
+    values = request.form if request.method == "POST" else request.args
+    pickup = values.get("pickup", "")
+    return_ = values.get("return", "")
     dates, errors = parse_dates(pickup, return_)
 
     if dates is None:
@@ -44,6 +46,8 @@ def new(car_id):
         return redirect(url_for("cars.detail", car_id=car_id))
 
     quote = price_quote(car, dates)
+    quote_key = f"{car_id}:{pickup}:{return_}"
+    date_args: dict[str, Any] = {"pickup": pickup, "return": return_}
 
     if request.method == "POST":
         check_csrf()
@@ -55,7 +59,15 @@ def new(car_id):
             if not is_car_available(car_id, dates, db):
                 db.rollback()
                 flash("Sorry, this car was just booked for those dates. Please choose another car.")
-                return redirect(url_for("cars.search", pickup=pickup, **{"return": return_}))
+                return redirect(url_for("cars.search", **date_args))
+            # Staff may have edited the rate while the customer was reviewing.
+            car = db.execute("SELECT * FROM cars WHERE id = ?", (car_id,)).fetchone()
+            quote = price_quote(car, dates)
+            reviewed_total = session.get("booking_quotes", {}).get(quote_key)
+            if reviewed_total is not None and reviewed_total != quote.total_cents:
+                db.rollback()
+                flash("The rental price changed. Please review the updated total before confirming.")
+                return redirect(url_for("booking.new", car_id=car_id, **date_args))
             code = new_booking_code(db)
             db.execute(
                 "INSERT INTO reservations (booking_code, user_id, car_id, start_date, end_date,"
@@ -68,13 +80,20 @@ def new(car_id):
         except sqlite3.Error:
             db.rollback()
             flash("Something went wrong saving your booking. Please try again.")
-            return redirect(url_for("booking.new", car_id=car_id, pickup=pickup, **{"return": return_}))
+            return redirect(url_for("booking.new", car_id=car_id, **date_args))
+        quotes = session.get("booking_quotes", {})
+        quotes.pop(quote_key, None)
+        session["booking_quotes"] = quotes
         return redirect(url_for("booking.confirmation", code=code))
 
     if not is_car_available(car_id, dates):
         flash("This car isn't available for those dates. Please choose another car.")
-        return redirect(url_for("cars.search", pickup=pickup, **{"return": return_}))
+        return redirect(url_for("cars.search", **date_args))
 
+    quotes = session.get("booking_quotes", {})
+    quotes.pop(quote_key, None)
+    quotes[quote_key] = quote.total_cents
+    session["booking_quotes"] = dict(list(quotes.items())[-8:])
     return render_template("booking/new.html", car=car, dates=dates, quote=quote,
                            pickup=pickup, return_=return_)
 

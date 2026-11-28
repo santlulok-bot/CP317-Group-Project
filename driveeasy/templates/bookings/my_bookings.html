@@ -47,7 +47,7 @@
             </td>
             <td class="actions-cell">
               <a class="btn btn-small" href="{{ url_for('booking.confirmation', code=r.booking_code) }}" aria-label="View booking {{ r.booking_code }}">View</a>
-              {% if tab == 'upcoming' and has_endpoint('bookings.cancel') %}
+              {% if tab == 'upcoming' and r.start_date > today and has_endpoint('bookings.cancel') %}
                 <a class="btn btn-small" href="{{ url_for('bookings.cancel', code=r.booking_code) }}" aria-label="Cancel booking {{ r.booking_code }}">Cancel</a>
               {% endif %}
             </td>

@@ -1,9 +1,20 @@
 {% extends 'base.html' %}
-{% block title %}Staff only{% endblock %}
+{% set managers_only = request.blueprint == 'reports' %}
+{% block title %}{{ 'Managers only' if managers_only else 'Staff only' }}{% endblock %}
 {% block content %}
 <div class="empty card">
-  <h1>Staff only</h1>
-  <p>This page is only for DriveEasy staff and managers.</p>
-  <a class="btn" href="{{ url_for('cars.search') }}">Search cars</a>
+  {% if managers_only %}
+    <h1>Managers only</h1>
+    <p>Reports are only available to DriveEasy managers.</p>
+    {% if g.user and g.user['role'] == 'staff' %}
+      <a class="btn" href="{{ url_for('staff.dashboard') }}">Back to Manage Cars</a>
+    {% else %}
+      <a class="btn" href="{{ url_for('cars.search') }}">Search cars</a>
+    {% endif %}
+  {% else %}
+    <h1>Staff only</h1>
+    <p>This page is only for DriveEasy staff and managers.</p>
+    <a class="btn" href="{{ url_for('cars.search') }}">Search cars</a>
+  {% endif %}
 </div>
 {% endblock %}

@@ -1,22 +1,23 @@
 {% extends 'base.html' %}
-{% block title %}Booking confirmed{% endblock %}
+{% set cancelled = booking.status == 'cancelled' %}
+{% block title %}{{ 'Booking cancelled' if cancelled else 'Booking confirmed' }}{% endblock %}
 {% block content %}
 <div class="confirm">
-  <div class="check" aria-hidden="true">✓</div>
-  <h1>Booking confirmed!</h1>
+  {% if not cancelled %}<div class="check" aria-hidden="true">✓</div>{% endif %}
+  <h1>{{ 'Booking cancelled' if cancelled else 'Booking confirmed!' }}</h1>
   <p class="muted">Booking <strong>#{{ booking.booking_code }}</strong></p>
-
+  {% if cancelled %}<p>This booking was cancelled and remains in your rental history. No payment refund is processed by this demo.</p>{% endif %}
   <dl class="lines card">
     <div><dt>Car</dt><dd>{{ booking.make }} {{ booking.model }} ({{ booking.car_type }})</dd></div>
     <div><dt>Pick-up</dt><dd>{{ booking.start_date|mdy_long }}</dd></div>
     <div><dt>Return</dt><dd>{{ booking.end_date|mdy_long }}</dd></div>
     <div><dt>Days</dt><dd>{{ booking.days }}</dd></div>
-    <div class="total"><dt>Total</dt><dd>{{ money(booking.total_cents) }}</dd></div>
+    <div><dt>Status</dt><dd>{{ booking.status|capitalize }}</dd></div>
+    <div class="total"><dt>{{ 'Original total' if cancelled else 'Total' }}</dt><dd>{{ money(booking.total_cents) }}</dd></div>
   </dl>
-
   <p class="actions">
     {% if has_endpoint('bookings.my_bookings') %}
-      <a class="btn btn-primary" href="{{ url_for('bookings.my_bookings') }}">View My Bookings</a>
+      <a class="btn btn-primary" href="{{ url_for('bookings.my_bookings', tab='past' if cancelled else 'upcoming') }}">View My Bookings</a>
     {% endif %}
     <a class="btn" href="{{ url_for('cars.search') }}">Search Again</a>
   </p>

@@ -4,15 +4,16 @@ REP-1 Daily Rental Summary (Santiago)
     As a rental manager, I want to see a daily summary of cars rented out and
     returned so that I can plan staffing and vehicle cleaning.
 
+REP-2 Vehicle Demand Report (Zeeshan)
+    As a rental manager, I want car types ranked by booked rental count for
+    an inclusive pick-up date range so that I can understand fleet demand.
+
 REP-3 Customer Preference Report (Aryan)
     As a rental manager, I want to see trends in customers' preferred car types
     and rental lengths so that I can offer promotions that match demand.
 
 SYS-1.1: every report sits under /staff/reports and uses manager_required
 (ACC-4 role check), so staff and customers get 403 even by typing the URL.
-
-Integration note for REP-2 Vehicle Demand Report (Zeeshan): add a route to THIS
-blueprint named `demand` and it appears on the Reports page automatically.
 
 Only confirmed bookings are counted. Cancelled bookings stay in the database
 (UI-3) but are left out of every report.
@@ -186,4 +187,44 @@ def preferences():
         raw_from=raw_from or (start.isoformat() if start else ""),
         raw_to=raw_to or (end.isoformat() if end else ""),
         start=start, end=end, min_group=MIN_GROUP_SIZE,
+    ), (400 if errors else 200)
+
+
+# --- REP-2 Vehicle Demand Report (Zeeshan) --------------------------------
+
+def demand_summary(start, end):
+    """Count confirmed bookings by pick-up date and car type, without PII.
+
+    Each booking counts once, not once per occupied day. REP-3's small-group
+    threshold does not apply to these fleet demand counts.
+    """
+    rows = get_db().execute(
+        "SELECT c.car_type, COUNT(*) AS rentals"
+        " FROM reservations r JOIN cars c ON c.id = r.car_id"
+        " WHERE r.status = 'confirmed' AND r.start_date BETWEEN ? AND ?"
+        " GROUP BY c.car_type ORDER BY rentals DESC, c.car_type ASC",
+        (start.isoformat(), end.isoformat()),
+    ).fetchall()
+    total = sum(row["rentals"] for row in rows)
+    types = [{"label": row["car_type"], "rentals": row["rentals"],
+              "share": round(100 * row["rentals"] / total, 1)} for row in rows]
+    return {
+        "total": total,
+        "types": types,
+        "top_type": types[0]["label"] if types else None,
+        "max_rentals": types[0]["rentals"] if types else 0,
+    }
+
+
+@bp.route("/demand")
+@manager_required
+def demand():
+    raw_from, raw_to = request.args.get("from", ""), request.args.get("to", "")
+    start, end, errors = parse_range(raw_from, raw_to)
+    summary = None if errors else demand_summary(start, end)
+    return render_template(
+        "reports/demand.html", errors=errors, summary=summary,
+        raw_from=raw_from or (start.isoformat() if start else ""),
+        raw_to=raw_to or (end.isoformat() if end else ""),
+        start=start, end=end,
     ), (400 if errors else 200)

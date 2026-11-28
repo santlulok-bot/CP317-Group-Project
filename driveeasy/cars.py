@@ -3,6 +3,8 @@
 As a customer, I want to search for cars by type and by the dates I need
 so that I can quickly find a car that works for my trip.
 """
+import math
+
 from flask import Blueprint, render_template, request
 
 from .db import get_db
@@ -19,9 +21,14 @@ def parse_max_price(raw):
         dollars = float(raw)
     except ValueError:
         return None, "Max price must be a number."
+    if not math.isfinite(dollars):
+        return None, "Max price must be a finite number."
     if dollars <= 0:
         return None, "Max price must be more than $0."
-    return round(dollars * 100), None
+    cents = dollars * 100
+    if not math.isfinite(cents) or cents >= 2 ** 63:
+        return None, "Max price is too large."
+    return round(cents), None
 
 
 @bp.route("/search")
