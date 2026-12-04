@@ -13,8 +13,8 @@
   </div>
   <button class="btn" type="submit">Show</button>
   {% if day %}
-    <a class="btn btn-small" href="{{ url_for('reports.daily', date=prev_day) }}">&larr; Previous day</a>
-    <a class="btn btn-small" href="{{ url_for('reports.daily', date=next_day) }}">Next day &rarr;</a>
+    {% if prev_day %}<a class="btn btn-small" href="{{ url_for('reports.daily', date=prev_day) }}">&larr; Previous day</a>{% endif %}
+    {% if next_day %}<a class="btn btn-small" href="{{ url_for('reports.daily', date=next_day) }}">Next day &rarr;</a>{% endif %}
   {% endif %}
 </form>
 

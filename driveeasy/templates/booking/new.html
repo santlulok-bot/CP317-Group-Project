@@ -8,6 +8,7 @@
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <input type="hidden" name="pickup" value="{{ pickup }}">
   <input type="hidden" name="return" value="{{ return_ }}">
+  <input type="hidden" name="reviewed_total" value="{{ quote.total_cents }}">
 
   <section class="booking-main">
     <h2>Driver details</h2>
@@ -18,7 +19,10 @@
     <div class="field">
       <label for="licence">Driver's licence no.</label>
       {% set lic = g.user['licence_number'] or '' %}
-      <input id="licence" value="{{ ('•••• ' ~ lic[-4:]) if lic else 'Add your licence number in your profile' }}" readonly>
+      {% if lic|length > 4 %}{% set lic_shown = '•••• ' ~ lic[-4:] %}
+      {% elif lic %}{% set lic_shown = '••••' %}
+      {% else %}{% set lic_shown = 'Add your licence number in your profile' %}{% endif %}
+      <input id="licence" value="{{ lic_shown }}" readonly>
     </div>
     <p class="muted small">Details come from your profile. Your full licence number is never shown on screen.</p>
 

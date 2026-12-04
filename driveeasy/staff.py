@@ -3,6 +3,7 @@
 As a staff member, I want to add, edit and remove cars in the system so that
 customers only see cars that are actually available to rent.
 """
+import math
 import re
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
@@ -67,14 +68,20 @@ def validate_car(form, car_id=None):
     raw_price = form.get("price", "").strip().lstrip("$")
     try:
         price = float(raw_price)
+        if not math.isfinite(price):
+            raise ValueError
+        cents = round(price * 100)
+    except ValueError:
+        errors["price"] = "Daily rate must be a number, e.g. 45 or 45.99."
+    else:
         if price <= 0:
             errors["price"] = "Daily rate must be more than $0."
+        elif cents < 1:
+            errors["price"] = "Daily rate must be at least $0.01."
         elif price > MAX_PRICE_DOLLARS:
             errors["price"] = f"Daily rate can't be more than ${MAX_PRICE_DOLLARS}."
         else:
-            data["price_per_day_cents"] = round(price * 100)
-    except ValueError:
-        errors["price"] = "Daily rate must be a number, e.g. 45 or 45.99."
+            data["price_per_day_cents"] = cents
 
     if not data["plate"]:
         errors["plate"] = "Licence plate is required."

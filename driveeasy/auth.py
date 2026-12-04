@@ -72,7 +72,10 @@ def manager_required(view):
 def safe_next(target):
     """Only allow redirects back into this site (prevents open redirects)."""
     if target and target.startswith("/") and not target.startswith("//"):
-        return target
+        # Browsers strip tabs/newlines and treat backslashes like slashes, so
+        # "/\t/evil.example" would otherwise leave the site.
+        if "\\" not in target and not any(ord(ch) < 32 or ord(ch) == 127 for ch in target):
+            return target
     return url_for("cars.search")
 
 

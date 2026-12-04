@@ -97,8 +97,8 @@ def daily():
     return render_template(
         "reports/daily.html", day=day, raw=raw or (day.isoformat() if day else ""),
         error=error, pickups=pickups, returns=returns,
-        prev_day=(day - timedelta(days=1)).isoformat() if day else None,
-        next_day=(day + timedelta(days=1)).isoformat() if day else None,
+        prev_day=(day - timedelta(days=1)).isoformat() if day and day > date.min else None,
+        next_day=(day + timedelta(days=1)).isoformat() if day and day < date.max else None,
     ), (400 if error else 200)
 
 

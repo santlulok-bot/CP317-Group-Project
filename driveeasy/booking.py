@@ -64,6 +64,14 @@ def new(car_id):
             car = db.execute("SELECT * FROM cars WHERE id = ?", (car_id,)).fetchone()
             quote = price_quote(car, dates)
             reviewed_total = session.get("booking_quotes", {}).get(quote_key)
+            # The review form carries the total the customer actually saw, so a
+            # stale form is caught even if its session entry was evicted.
+            posted_total = request.form.get("reviewed_total", "").strip()
+            if posted_total:
+                try:
+                    reviewed_total = int(posted_total)
+                except ValueError:
+                    reviewed_total = -1
             if reviewed_total is not None and reviewed_total != quote.total_cents:
                 db.rollback()
                 flash("The rental price changed. Please review the updated total before confirming.")
